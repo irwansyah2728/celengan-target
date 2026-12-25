@@ -3,6 +3,8 @@ import '../../core/services/storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
+import '../achievements/achievements_view.dart';
+import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
 import '../targets/target_page.dart';
 
@@ -15,6 +17,7 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   List<Target>? list;
   bool gagal = false;
+  int tab = 0;
 
   @override
   void initState() {
@@ -36,7 +39,11 @@ class _DashboardPageState extends State<DashboardPage> {
     var i = list!.indexOf(t);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFF7628D9))),
       child: ListTile(
+        leading: const Icon(Icons.savings, color: accent, size: 34),
         contentPadding: const EdgeInsets.all(14),
         title: Text(t.nama),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -90,7 +97,16 @@ class _DashboardPageState extends State<DashboardPage> {
           leading: Padding(
               padding: const EdgeInsets.all(8),
               child: Image.asset('assets/images/logo.png'))),
-      floatingActionButton: FloatingActionButton.extended(
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
+          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Statistik'),
+          NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Prestasi'),
+        ],
+      ),
+      floatingActionButton: tab != 0 ? null : FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: const Text('Target'),
         onPressed: () async {
@@ -98,11 +114,12 @@ class _DashboardPageState extends State<DashboardPage> {
           if (t != null && mounted) ubah(() => l.add(t));
         },
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
+      body: tab == 1 ? StatisticsView(l) : tab == 2 ? AchievementsView(l) : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: surface,
+            gradient: const LinearGradient(colors: [Color(0xFF3A146B), surface]),
+            boxShadow: const [BoxShadow(color: Color(0x66B84DFF), blurRadius: 16)],
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: primary),
           ),

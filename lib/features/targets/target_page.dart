@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
+import '../achievements/achievements_view.dart';
 import 'target_form.dart';
 
 class TargetPage extends StatefulWidget {
@@ -61,8 +62,11 @@ class _TargetPageState extends State<TargetPage> {
     final j = int.tryParse(jumlah) ?? 0;
     if (ok != true || j <= 0 || !mounted) return;
     if (!setor && j > t.saldo) return pesan('Saldo tidak cukup');
+    final sebelum = (t.persen * 4).floor();
     setState(() => t.trx.add(Trx(setor ? j : -j, DateTime.now(), catatan.trim())));
     widget.onUbah(t);
+    final sesudah = (t.persen * 4).floor();
+    if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
   Future<void> hapusTrx(int i) async {
