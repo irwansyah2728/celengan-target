@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/format.dart';
+import '../../models/target_model.dart';
+import 'target_form.dart';
+
+class TargetPage extends StatefulWidget {
+  const TargetPage(
+      {super.key, required this.target, required this.onUbah, required this.onHapus});
+  final Target target;
+  final void Function(Target) onUbah;
+  final VoidCallback onHapus;
+  @override
+  State<TargetPage> createState() => _TargetPageState();
+}
+
+class _TargetPageState extends State<TargetPage> {
+  late Target t = widget.target;
+
+  void pesan(String s) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
+
+  Future<bool> yakin(String s) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(title: Text(s), actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true), child: const Text('Hapus')),
+        ]),
+      ) ??
+      false;
+
+  Future<void> transaksi(bool setor) async {
+    var jumlah = '', catatan = '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(setor ? 'Setor uang' : 'Tarik uang'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Jumlah (Rp)'),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (v) => jumlah = v,
+          ),
+          TextField(
+            decoration: const InputDecoration(labelText: 'Catatan'),
+            onChanged: (v) => catatan = v,
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true), child: const Text('OK')),
+        ],
+      ),
+    );
+    final j = int.tryParse(jumlah) ?? 0;
+    if (ok != true || j <= 0 || !mounted) return;
+    if (!setor && j > t.saldo) return pesan('Saldo tidak cukup');
+    setState(() => t.trx.add(Trx(setor ? j : -j, DateTime.now(), catatan.trim())));
+    widget.onUbah(t);
+  }
+
+  Future<void> hapusTrx(int i) async {
+    if (t.saldo - t.trx[i].jumlah < 0) {
+      return pesan('Tidak bisa dihapus, saldo akan minus');
+    }
+    if (!await yakin('Hapus transaksi ini?') || !mounted) return;
+    setState(() => t.trx.removeAt(i));
+    widget.onUbah(t);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(t.nama), actions: [
+          IconButton(
+              icon: const Icon(Icons.edit),
+              onPressed: () async {
+                final b = await formTarget(context, t);
+                if (b == null || !mounted) return;
+                setState(() => t = b);
+                widget.onUbah(b);
+              }),
+          IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: () async {
+                if (!await yakin('Hapus target beserta riwayatnya?') || !mounted) {
+                  return;
+                }
+                widget.onHapus();
+                Navigator.pop(this.context);
+              }),
+        ]),
+        body: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: t.trx.length + 1,
+          itemBuilder: (_, n) {
+            if (n == 0) {
+              return Column(children: [
+                Text(rupiah(t.saldo),
+                    style: const TextStyle(fontSize: 34, color: accent)),
+                Text('dari ${rupiah(t.nominal)} (${(t.persen * 100).floor()}%)'),
+                const SizedBox(height: 16),
+                Row(children: [
+                  Expanded(
+                      child: FilledButton(
+                          onPressed: () => transaksi(true),
+                          child: const Text('Setor'))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: OutlinedButton(
+                          onPressed: () => transaksi(false),
+                          child: const Text('Tarik'))),
+                ]),
+              ]);
+            }
+            final i = t.trx.length - n;
+            final x = t.trx[i];
+            return ListTile(
+              leading: Icon(
+                  x.jumlah > 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                  color: x.jumlah > 0 ? accent : Colors.redAccent),
+              title: Text('${x.jumlah > 0 ? '+' : '-'}${rupiah(x.jumlah.abs())}'),
+              subtitle: Text('${tanggal(x.waktu)}  ${x.catatan}'),
+              trailing: IconButton(
+                  icon: const Icon(Icons.close), onPressed: () => hapusTrx(i)),
+            );
+          },
+        ),
+      );
+}
