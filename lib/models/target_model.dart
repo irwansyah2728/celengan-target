@@ -12,11 +12,12 @@ class Trx {
 }
 
 class Target {
-  Target({required this.nama, required this.nominal, this.deadline, List<Trx>? trx})
+  Target({required this.nama, required this.nominal, this.deadline, this.kategori = 0, List<Trx>? trx})
       : trx = trx ?? [];
   String nama;
   int nominal;
   DateTime? deadline;
+  int kategori;
   final List<Trx> trx;
 
   int get saldo => trx.fold(0, (a, t) => a + t.jumlah);
@@ -35,6 +36,7 @@ class Target {
 
   Map<String, dynamic> toJson() => {
         'nama': nama,
+        'kategori': kategori,
         'nominal': nominal,
         'deadline': deadline?.toIso8601String(),
         'trx': trx.map((t) => t.toJson()).toList(),
@@ -42,6 +44,7 @@ class Target {
 
   factory Target.fromJson(Map<String, dynamic> j) => Target(
         nama: j['nama'],
+        kategori: j['kategori'] ?? 0,
         nominal: j['nominal'],
         deadline: j['deadline'] == null ? null : DateTime.parse(j['deadline']),
         trx: (j['trx'] as List).map((t) => Trx.fromJson(t)).toList(),

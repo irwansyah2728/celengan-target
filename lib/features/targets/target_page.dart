@@ -75,6 +75,43 @@ class _TargetPageState extends State<TargetPage> {
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
+  Future<void> editTrx(int i) async {
+    final x = t.trx[i];
+    var jumlah = '${x.jumlah.abs()}', catatan = x.catatan;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Edit transaksi'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextFormField(
+            initialValue: jumlah,
+            decoration: const InputDecoration(labelText: 'Jumlah (Rp)'),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (v) => jumlah = v,
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            initialValue: catatan,
+            decoration: const InputDecoration(labelText: 'Catatan'),
+            onChanged: (v) => catatan = v,
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    var j = int.tryParse(jumlah) ?? 0;
+    if (ok != true || j <= 0 || !mounted) return;
+    if (x.jumlah < 0) j = -j;
+    if (t.saldo - x.jumlah + j < 0) return pesan('Saldo akan minus');
+    setState(() => t.trx[i] = Trx(j, x.waktu, catatan.trim()));
+    widget.onUbah(t);
+  }
+
   Future<void> hapusTrx(int i) async {
     if (t.saldo - t.trx[i].jumlah < 0) {
       return pesan('Tidak bisa dihapus, saldo akan minus');
@@ -138,6 +175,7 @@ class _TargetPageState extends State<TargetPage> {
             final i = t.trx.length - n;
             final x = t.trx[i];
             return ListTile(
+              onTap: () => editTrx(i),
               leading: Icon(
                   x.jumlah > 0 ? Icons.arrow_upward : Icons.arrow_downward,
                   color: x.jumlah > 0 ? accent : Colors.redAccent),

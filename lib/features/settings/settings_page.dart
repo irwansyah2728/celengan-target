@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/setelan.dart';
 import '../../core/services/storage.dart';
 import '../../models/target_model.dart';
@@ -80,6 +81,18 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  static const _unduh =
+      'https://github.com/irwansyah2728/celengan-target/releases/latest/download/app-release.apk';
+
+  Future<void> bukaLink(String url) async {
+    try {
+      if (await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } catch (_) {}
+    if (mounted) pesan('Tidak bisa membuka link');
+  }
+
   Widget saklar(String judul, IconData ikon, bool nilai, String kunciPref) =>
       SwitchListTile(
         secondary: Icon(ikon),
@@ -122,6 +135,30 @@ class _SettingsPageState extends State<SettingsPage> {
           grup([
             menu('Salin backup', Icons.backup, backup),
             menu('Pulihkan data', Icons.restore, pulihkan),
+          ]),
+          grup([
+            const ListTile(
+                leading: CircleAvatar(
+                    backgroundImage: AssetImage('assets/images/logo.png')),
+                title: Text('Muhammad Irwansyah Abdillah'),
+                subtitle: Text('Pembuat aplikasi')),
+            menu('WhatsApp', Icons.chat,
+                () => bukaLink('https://wa.me/6285122630874')),
+            menu('Instagram @1rwansyah28', Icons.camera_alt,
+                () => bukaLink('https://www.instagram.com/1rwansyah28')),
+            menu('TikTok @irwwn_21', Icons.music_note,
+                () => bukaLink('https://www.tiktok.com/@irwwn_21')),
+          ]),
+          grup([
+            menu(
+                'Bagikan lewat WhatsApp',
+                Icons.share,
+                () => bukaLink(
+                    'https://wa.me/?text=${Uri.encodeComponent('Coba aplikasi Celengan Target: $_unduh')}')),
+            menu('Salin link unduh', Icons.link, () async {
+              await Clipboard.setData(const ClipboardData(text: _unduh));
+              if (mounted) pesan('Link disalin');
+            }),
           ]),
           grup([
             menu('Periksa update', Icons.system_update,

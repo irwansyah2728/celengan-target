@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/constants/kategori.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 
@@ -8,6 +9,7 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
   var nama = lama?.nama ?? '';
   var nominal = lama?.nominal.toString() ?? '';
   var deadline = lama?.deadline;
+  var jenis = lama?.kategori ?? 0;
   return showDialog<Target>(
     context: context,
     builder: (c) => StatefulBuilder(
@@ -27,6 +29,17 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (v) => nominal = v,
             ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 6, children: [
+              for (var k = 0; k < kategori.length; k++)
+                ChoiceChip(
+                  avatar: Icon(kategori[k].$2, size: 18),
+                  label: Text(kategori[k].$1),
+                  showCheckmark: false,
+                  selected: jenis == k,
+                  onSelected: (_) => set(() => jenis = k),
+                ),
+            ]),
             TextButton.icon(
               icon: const Icon(Icons.event),
               label: Text(deadline == null
@@ -57,6 +70,7 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
                       nama: nama.trim(),
                       nominal: n,
                       deadline: deadline,
+                      kategori: jenis,
                       trx: lama?.trx));
             },
             child: const Text('Simpan'),

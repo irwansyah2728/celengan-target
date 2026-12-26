@@ -81,6 +81,29 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
                           width: 300,
                           height: 300,
                           child: Stack(children: [
+                            Center(
+                              child: Transform.rotate(
+                                angle: c.value * 4 * pi,
+                                child: Container(
+                                  width: 290,
+                                  height: 290,
+                                  padding: const EdgeInsets.all(7),
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: SweepGradient(colors: [
+                                      Colors.transparent,
+                                      primary,
+                                      Colors.transparent,
+                                      accent,
+                                      Colors.transparent,
+                                    ]),
+                                  ),
+                                  child: const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                          shape: BoxShape.circle, color: bg)),
+                                ),
+                              ),
+                            ),
                             Image.asset('assets/images/logo.png'),
                             mata(0.445, nyala),
                             mata(0.575, nyala),
@@ -100,6 +123,9 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
                               shadows: [Shadow(color: primary, blurRadius: 14)])),
                       SizedBox(height: 8),
                       Text('Nabung hari ini, raih tujuan nanti'),
+                      SizedBox(height: 14),
+                      Text('by Muhammad Irwansyah Abdillah',
+                          style: TextStyle(fontSize: 12, color: accent)),
                     ]),
                   ),
                   const SizedBox(height: 28),

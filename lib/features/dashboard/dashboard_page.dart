@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/constants/kategori.dart';
 import '../../core/services/storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
@@ -90,8 +91,14 @@ class _DashboardPageState extends State<DashboardPage> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.nama,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Row(children: [
+                    Icon(kategori[t.kategori % kategori.length].$2, size: 20, color: accent),
+                    const SizedBox(width: 6),
+                    Expanded(
+                        child: Text(t.nama,
+                            style: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold))),
+                  ]),
                   Text('${rupiah(t.saldo)} / ${rupiah(t.nominal)}'),
                   Text(t.sisa == 0 ? 'Tercapai!' : 'Sisa ${rupiah(t.sisa)}',
                       style: const TextStyle(color: accent)),
@@ -168,9 +175,6 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Celengan Target'), actions: [
-        IconButton(
-            icon: const Icon(Icons.system_update),
-            onPressed: () => cekUpdate(context, manual: true)),
         IconButton(icon: const Icon(Icons.settings), onPressed: pengaturan),
       ]),
       bottomNavigationBar: NavigationBar(
