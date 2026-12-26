@@ -6,7 +6,9 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/tengkorak.dart';
+import '../../shared/widgets/partikel.dart';
 import '../achievements/achievements_view.dart';
+import '../arena/arena_view.dart';
 import '../settings/settings_page.dart';
 import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
@@ -63,6 +65,14 @@ class _DashboardPageState extends State<DashboardPage> {
       final v = await Storage.muat();
       if (mounted) setState(() => list = v);
     } catch (_) {}
+  }
+
+  void setor(Target t, int jumlah, String catatan) {
+    final sebelum = (t.persen * 4).floor();
+    ubah(() => t.trx.add(Trx(jumlah, DateTime.now(), catatan)));
+    pesta(context);
+    final sesudah = (t.persen * 4).floor();
+    if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
   Widget kartu(Target t) => Card(
@@ -182,6 +192,7 @@ class _DashboardPageState extends State<DashboardPage> {
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
+          NavigationDestination(icon: Icon(Icons.casino), label: 'Arena'),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Statistik'),
           NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Prestasi'),
         ],
@@ -196,17 +207,22 @@ class _DashboardPageState extends State<DashboardPage> {
                 if (t != null && mounted) ubah(() => l.add(t));
               },
             ),
-      body: AnimatedSwitcher(
+      body: Stack(children: [
+       const Positioned.fill(child: Partikel()),
+       Positioned.fill(child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: KeyedSubtree(
           key: ValueKey(tab),
           child: tab == 1
-              ? StatisticsView(l)
+              ? ArenaView(l, onSetor: setor)
               : tab == 2
-                  ? AchievementsView(l)
-                  : beranda(l),
+                  ? StatisticsView(l)
+                  : tab == 3
+                      ? AchievementsView(l)
+                      : beranda(l),
         ),
-      ),
+      )),
+      ]),
     );
   }
 }

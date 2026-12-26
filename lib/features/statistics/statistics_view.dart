@@ -55,10 +55,21 @@ class _StatisticsViewState extends State<StatisticsView> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (final v in batang)
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                height: 2 + 178 * v / maks,
-                color: primary,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: v / maks),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutBack,
+                builder: (_, h, __) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  height: (2 + 160 * h).clamp(2.0, 180.0),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [accent, primary]),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+                  ),
+                ),
               ),
             ),
         ]),

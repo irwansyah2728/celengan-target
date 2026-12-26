@@ -25,6 +25,9 @@ Future<void> aturKunci(BuildContext context) async {
   }
 }
 
+/// Kunci baru bekerja setelah intro selesai.
+final introSelesai = ValueNotifier(false);
+
 class Gerbang extends StatefulWidget {
   const Gerbang({super.key, required this.child});
   final Widget child;
@@ -33,7 +36,7 @@ class Gerbang extends StatefulWidget {
 }
 
 class _GerbangState extends State<Gerbang> with WidgetsBindingObserver {
-  bool terkunci = true;
+  bool terkunci = false;
   bool proses = false;
   DateTime? keluar;
 
@@ -41,12 +44,13 @@ class _GerbangState extends State<Gerbang> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    periksa();
+    introSelesai.addListener(periksa);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    introSelesai.removeListener(periksa);
     super.dispose();
   }
 
@@ -74,7 +78,7 @@ class _GerbangState extends State<Gerbang> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       final k = keluar;
       keluar = null;
-      if (k != null && DateTime.now().difference(k).inSeconds >= 30) periksa();
+      if (introSelesai.value && k != null && DateTime.now().difference(k).inSeconds >= 30) periksa();
     }
   }
 

@@ -1,7 +1,9 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/partikel.dart';
 import '../dashboard/dashboard_page.dart';
+import '../security/kunci.dart';
 
 class IntroPage extends StatefulWidget {
   const IntroPage({super.key});
@@ -16,20 +18,23 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500))
+    c = AnimationController(vsync: this, duration: const Duration(seconds: 5))
       ..forward().whenComplete(masuk);
   }
 
   void masuk() {
     if (selesai || !mounted) return;
     selesai = true;
+    introSelesai.value = true;
     Navigator.pushReplacement(
         context,
         PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 600),
+          transitionDuration: const Duration(milliseconds: 700),
           pageBuilder: (_, __, ___) => const DashboardPage(),
-          transitionsBuilder: (_, a, __, child) =>
-              FadeTransition(opacity: a, child: child),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(
+              opacity: a,
+              child: ScaleTransition(
+                  scale: Tween(begin: 1.15, end: 1.0).animate(a), child: child)),
         ));
   }
 
@@ -39,18 +44,15 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
     super.dispose();
   }
 
-  Widget mata(double x, double kuat) => Positioned(
-        left: 300 * x - 12,
-        top: 300 * 0.365 - 7,
-        child: Container(
-          width: 24,
-          height: 14,
-          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-            BoxShadow(
-                color: primary.withAlpha((kuat * 230).round()),
-                blurRadius: 18,
-                spreadRadius: 2),
-          ]),
+  /// Nilai 0..1 untuk satu adegan, dari detik ke detik (dalam pecahan durasi).
+  double adegan(double a, double b) => ((c.value - a) / (b - a)).clamp(0.0, 1.0);
+
+  Widget cincin(double ukuran, double putar, Color warna) => Transform.rotate(
+        angle: putar,
+        child: SizedBox(
+          width: ukuran,
+          height: ukuran,
+          child: CircularProgressIndicator(value: 0.65, strokeWidth: 3, color: warna),
         ),
       );
 
@@ -59,81 +61,65 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: masuk,
-          child: Center(
-            child: AnimatedBuilder(
-              animation: c,
-              builder: (_, __) {
-                final muncul = Curves.easeOutBack.transform((c.value * 2.5).clamp(0.0, 1.0));
-                final gelombang = sin(c.value * pi * 4);
-                final nyala = c.value < 0.3 ? 0.0 : 0.6 + 0.4 * sin(c.value * pi * 10);
-                final teks = ((c.value - 0.4) * 3).clamp(0.0, 1.0);
-                return Column(mainAxisSize: MainAxisSize.min, children: [
-                  Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0015)
-                      ..rotateY(gelombang * 0.25),
-                    child: Transform.translate(
-                      offset: Offset(0, gelombang * 8),
-                      child: Transform.scale(
-                        scale: muncul,
-                        child: SizedBox(
-                          width: 300,
-                          height: 300,
-                          child: Stack(children: [
-                            Center(
-                              child: Transform.rotate(
-                                angle: c.value * 4 * pi,
-                                child: Container(
-                                  width: 290,
-                                  height: 290,
-                                  padding: const EdgeInsets.all(7),
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: SweepGradient(colors: [
-                                      Colors.transparent,
-                                      primary,
-                                      Colors.transparent,
-                                      accent,
-                                      Colors.transparent,
-                                    ]),
-                                  ),
-                                  child: const DecoratedBox(
-                                      decoration: BoxDecoration(
-                                          shape: BoxShape.circle, color: bg)),
-                                ),
-                              ),
-                            ),
-                            Image.asset('assets/images/logo.png'),
-                            mata(0.445, nyala),
-                            mata(0.575, nyala),
+          child: Stack(children: [
+            const Positioned.fill(child: Partikel()),
+            Center(
+              child: AnimatedBuilder(
+                animation: c,
+                builder: (_, __) {
+                  final naik = Curves.elasticOut.transform(adegan(0.08, 0.45));
+                  final kilat = sin(adegan(0.38, 0.52) * pi * 3).abs() * (1 - adegan(0.38, 0.52));
+                  const judul = 'CELENGAN TARGET';
+                  final huruf = (judul.length * adegan(0.48, 0.75)).round();
+                  return Column(mainAxisSize: MainAxisSize.min, children: [
+                    SizedBox(
+                      width: 320,
+                      height: 320,
+                      child: Stack(alignment: Alignment.center, children: [
+                        Container(
+                          width: 190,
+                          height: 190,
+                          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+                            BoxShadow(
+                                color: primary.withAlpha((90 + 160 * kilat).round()),
+                                blurRadius: 50 + 50 * kilat,
+                                spreadRadius: 10 * adegan(0, 0.4)),
                           ]),
                         ),
-                      ),
+                        cincin(300 * adegan(0, 0.3), c.value * 14, primary),
+                        cincin(264 * adegan(0.1, 0.4), -c.value * 18, accent),
+                        Transform.translate(
+                          offset: Offset(sin(c.value * 90) * 7 * kilat, 120 * (1 - naik)),
+                          child: Opacity(
+                            opacity: adegan(0.08, 0.2),
+                            child: Transform.scale(
+                              scale: 0.4 + 0.6 * naik + 0.12 * kilat,
+                              child: Image.asset('assets/images/logo.png', width: 260),
+                            ),
+                          ),
+                        ),
+                      ]),
                     ),
-                  ),
-                  Opacity(
-                    opacity: teks,
-                    child: const Column(children: [
-                      Text('CELENGAN TARGET',
-                          style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 3,
-                              shadows: [Shadow(color: primary, blurRadius: 14)])),
-                      SizedBox(height: 8),
-                      Text('Nabung hari ini, raih tujuan nanti'),
-                      SizedBox(height: 14),
-                      Text('by Muhammad Irwansyah Abdillah',
-                          style: TextStyle(fontSize: 12, color: accent)),
-                    ]),
-                  ),
-                  const SizedBox(height: 28),
-                  SizedBox(width: 180, child: LinearProgressIndicator(value: c.value)),
-                ]);
-              },
+                    const SizedBox(height: 12),
+                    Text(judul.substring(0, huruf).padRight(judul.length),
+                        style: const TextStyle(
+                            fontSize: 26,
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            shadows: [Shadow(color: primary, blurRadius: 18)])),
+                    const SizedBox(height: 8),
+                    Opacity(
+                        opacity: adegan(0.72, 0.85),
+                        child: const Text('Nabung hari ini, raih tujuan nanti')),
+                    const SizedBox(height: 24),
+                    SizedBox(width: 200, child: LinearProgressIndicator(value: c.value)),
+                    const SizedBox(height: 6),
+                    Text('${(c.value * 100).floor()}%', style: const TextStyle(color: accent)),
+                  ]);
+                },
+              ),
             ),
-          ),
+          ]),
         ),
       );
 }
