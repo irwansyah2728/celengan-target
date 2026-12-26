@@ -1,3 +1,7 @@
+import '../services/setelan.dart';
+
+String uang(int n) => Setelan.sembunyi ? 'Rp•••••' : rupiah(n);
+
 String rupiah(int n) =>
     'Rp${n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')}';
 

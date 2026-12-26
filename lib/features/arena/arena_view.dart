@@ -79,7 +79,7 @@ class _ArenaViewState extends State<ArenaView> with SingleTickerProviderStateMix
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: ditahan.toDouble()),
               duration: const Duration(milliseconds: 900),
-              builder: (_, v, __) => Text(rupiah(v.round()),
+              builder: (_, v, __) => Text(uang(v.round()),
                   style: const TextStyle(fontSize: 28, color: accent)),
             ),
             Wrap(spacing: 8, children: [

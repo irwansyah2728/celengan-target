@@ -37,7 +37,7 @@ class _StatisticsViewState extends State<StatisticsView> {
     final maks = max(1, batang.reduce(max));
     Widget baris(String a, int n) => ListTile(
         title: Text(a),
-        trailing: Text('${n < 0 ? '-' : ''}${rupiah(n.abs())}',
+        trailing: Text('${n < 0 ? '-' : ''}${uang(n.abs())}',
             style: const TextStyle(fontSize: 16, color: accent)));
     return ListView(padding: const EdgeInsets.all(16), children: [
       SegmentedButton<int>(
@@ -74,7 +74,7 @@ class _StatisticsViewState extends State<StatisticsView> {
             ),
         ]),
       ),
-      Text('Setoran tertinggi: ${rupiah(batang.reduce(max))}  (kanan = terbaru)'),
+      Text('Setoran tertinggi: ${uang(batang.reduce(max))}  (kanan = terbaru)'),
       baris('Total setoran', setor),
       baris('Total penarikan', tarik),
       baris('Saldo bersih', setor - tarik),

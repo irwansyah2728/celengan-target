@@ -150,9 +150,9 @@ class _TargetPageState extends State<TargetPage> {
             if (n == 0) {
               return Column(children: [
                 Toples(t.persen),
-                Text(rupiah(t.saldo),
+                Text(uang(t.saldo),
                     style: const TextStyle(fontSize: 34, color: accent)),
-                Text('dari ${rupiah(t.nominal)} (${(t.persen * 100).floor()}%)'),
+                Text('dari ${uang(t.nominal)} (${(t.persen * 100).floor()}%)'),
                 const SizedBox(height: 16),
                 Row(children: [
                   Expanded(
@@ -183,7 +183,7 @@ class _TargetPageState extends State<TargetPage> {
               leading: Icon(
                   x.jumlah > 0 ? Icons.arrow_upward : Icons.arrow_downward,
                   color: x.jumlah > 0 ? accent : Colors.redAccent),
-              title: Text('${x.jumlah > 0 ? '+' : '-'}${rupiah(x.jumlah.abs())}'),
+              title: Text('${x.jumlah > 0 ? '+' : '-'}${uang(x.jumlah.abs())}'),
               subtitle: Text('${tanggal(x.waktu)}  ${x.catatan}'),
               trailing: IconButton(
                   icon: const Icon(Icons.close), onPressed: () => hapusTrx(i)),

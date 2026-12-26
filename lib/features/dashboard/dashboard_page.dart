@@ -10,6 +10,8 @@ import '../../shared/widgets/toples.dart';
 import '../../shared/widgets/partikel.dart';
 import '../achievements/achievements_view.dart';
 import '../arena/arena_view.dart';
+import '../games/game_view.dart';
+import '../../core/services/setelan.dart';
 import '../settings/settings_page.dart';
 import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
@@ -110,11 +112,11 @@ class _DashboardPageState extends State<DashboardPage> {
                             style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold))),
                   ]),
-                  Text('${rupiah(t.saldo)} / ${rupiah(t.nominal)}'),
-                  Text(t.sisa == 0 ? 'Tercapai!' : 'Sisa ${rupiah(t.sisa)}',
+                  Text('${uang(t.saldo)} / ${uang(t.nominal)}'),
+                  Text(t.sisa == 0 ? 'Tercapai!' : 'Sisa ${uang(t.sisa)}',
                       style: const TextStyle(color: accent)),
                   if (t.perHari != null)
-                    Text('${rupiah(t.perHari!)} per hari',
+                    Text('${uang(t.perHari!)} per hari',
                         style: const TextStyle(color: gold)),
                 ]),
               ),
@@ -147,12 +149,20 @@ class _DashboardPageState extends State<DashboardPage> {
           boxShadow: const [BoxShadow(color: Color(0x66B84DFF), blurRadius: 18)],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Total tabungan'),
+          Row(children: [
+            const Expanded(child: Text('Total tabungan')),
+            IconButton(
+                icon: Icon(Setelan.sembunyi ? Icons.visibility_off : Icons.visibility),
+                onPressed: () async {
+                  await Setelan.simpan('sembunyi', !Setelan.sembunyi);
+                  if (mounted) setState(() {});
+                }),
+          ]),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: total.toDouble()),
             duration: const Duration(milliseconds: 900),
             curve: Curves.easeOutCubic,
-            builder: (_, v, __) => Text(rupiah(v.round()),
+            builder: (_, v, __) => Text(uang(v.round()),
                 style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 10),
@@ -193,6 +203,7 @@ class _DashboardPageState extends State<DashboardPage> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
           NavigationDestination(icon: Icon(Icons.casino), label: 'Arena'),
+          NavigationDestination(icon: Icon(Icons.sports_esports), label: 'Game'),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Statistik'),
           NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Prestasi'),
         ],
@@ -207,7 +218,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 if (t != null && mounted) ubah(() => l.add(t));
               },
             ),
-      body: Stack(children: [
+      body: Stack(key: ValueKey(Setelan.efek), children: [
        const Positioned.fill(child: Partikel()),
        Positioned.fill(child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
@@ -216,10 +227,12 @@ class _DashboardPageState extends State<DashboardPage> {
           child: tab == 1
               ? ArenaView(l, onSetor: setor)
               : tab == 2
-                  ? StatisticsView(l)
+                  ? GameView(l)
                   : tab == 3
-                      ? AchievementsView(l)
-                      : beranda(l),
+                      ? StatisticsView(l)
+                      : tab == 4
+                          ? AchievementsView(l)
+                          : beranda(l),
         ),
       )),
       ]),
