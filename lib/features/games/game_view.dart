@@ -3,6 +3,7 @@ import '../../models/target_model.dart';
 import 'balok.dart';
 import 'games.dart';
 import 'puzzle.dart';
+import 'strategi.dart';
 import 'tebak_gambar.dart';
 import 'pet.dart';
 
@@ -18,6 +19,7 @@ class GameView extends StatelessWidget {
       ('Susun Puzzle', '🧩', '30 level', Color(0xFF7628D9), Puzzle()),
       ('Memory Card', '🃏', 'Cari pasangannya', Color(0xFF1FA2FF), Memori()),
       ('Tangkap Koin', '🪙', 'Jangan sampai jatuh', Color(0xFFFF9F1C), TangkapKoin()),
+      ('Perang Strategi', '🛡️', 'Kelola negara fiktif', Color(0xFF5F7F3F), PerangStrategi()),
     ];
     return ListView(padding: const EdgeInsets.all(16), children: [
       Pet(list),
@@ -43,9 +45,11 @@ class GameView extends StatelessWidget {
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => Scaffold(
-                              appBar: AppBar(title: Text(m.$1)),
-                              body: SafeArea(child: m.$5)))),
+                          builder: (_) => m.$5 is PerangStrategi
+                              ? m.$5
+                              : Scaffold(
+                                  appBar: AppBar(title: Text(m.$1)),
+                                  body: SafeArea(child: m.$5)))),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(m.$2, style: const TextStyle(fontSize: 54)),
                     const SizedBox(height: 8),
