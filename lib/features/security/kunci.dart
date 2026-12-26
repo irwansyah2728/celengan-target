@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../shared/widgets/tengkorak.dart';
 
 Future<bool> _verifikasi() async {
   try {
@@ -90,7 +91,7 @@ class _GerbangState extends State<Gerbang> with WidgetsBindingObserver {
             child: Material(
               color: const Color(0xFF08050F),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.asset('assets/images/logo.png', width: 220),
+                const GambarUtama(220),
                 const SizedBox(height: 24),
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0.8, end: 1),

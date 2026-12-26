@@ -119,3 +119,27 @@ Future<void> gantiAvatar(BuildContext context) async {
   }
   avatar.value = baru;
 }
+
+/// Foto pilihan (bulat), atau logo tengkorak kalau belum diganti.
+class GambarUtama extends StatelessWidget {
+  const GambarUtama(this.ukuran, {super.key});
+  final double ukuran;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = Image.asset('assets/images/logo.png', width: ukuran, height: ukuran);
+    final f = avatar.value;
+    if (f == null) return logo;
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ClipOval(
+        child: Image.file(File(f),
+            width: ukuran * 0.85,
+            height: ukuran * 0.85,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => logo),
+      ),
+    );
+  }
+}

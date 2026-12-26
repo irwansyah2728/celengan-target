@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/partikel.dart';
+import '../../shared/widgets/tengkorak.dart';
 import '../dashboard/dashboard_page.dart';
 import '../security/kunci.dart';
 
@@ -94,7 +95,7 @@ class _IntroPageState extends State<IntroPage> with SingleTickerProviderStateMix
                             opacity: adegan(0.08, 0.2),
                             child: Transform.scale(
                               scale: 0.4 + 0.6 * naik + 0.12 * kilat,
-                              child: Image.asset('assets/images/logo.png', width: 260),
+                              child: const GambarUtama(260),
                             ),
                           ),
                         ),

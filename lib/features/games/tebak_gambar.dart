@@ -3,6 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_theme.dart';
 
+const _sulit = '''
+🧼🧠 CUCI OTAK;🪨❤️ HATI BATU;🪨🗣️ KERAS KEPALA;🐘🗣️ BESAR KEPALA;📏✋ PANJANG TANGAN
+🪶✋ RINGAN TANGAN;🪑💚 MEJA HIJAU;🦶5️⃣ KAKI LIMA;🌀🛌 GULUNG TIKAR;⬆️🍃 NAIK DAUN
+🌳👪 POHON KELUARGA;🦶✋ KAKI TANGAN
+''';
+
+const batasSalah = 3;
+
 const _soal = '''
 👁️🦶 MATA KAKI;☀️🌻 BUNGA MATAHARI;🏠🤒 RUMAH SAKIT;🚃🔥 KERETA API;💧👁️ AIR MATA
 🌙🍯 BULAN MADU;🍎❤️ BUAH HATI;🐐⬛ KAMBING HITAM;👶🔑 ANAK KUNCI;✋➡️ TANGAN KANAN
@@ -21,7 +29,19 @@ class TebakGambar extends StatefulWidget {
 }
 
 class _TebakState extends State<TebakGambar> {
-  final soal = _soal.trim().split(RegExp(r'[;\n]'));
+  // Tiap tiga soal mudah diselingi satu soal sulit.
+  final soal = () {
+    final mudah = _soal.trim().split(RegExp(r'[;\n]'));
+    final sulit = _sulit.trim().split(RegExp(r'[;\n]'));
+    return [
+      for (var i = 0; i < mudah.length; i++) ...[
+        mudah[i],
+        if (i % 3 == 2 && i ~/ 3 < sulit.length) sulit[i ~/ 3],
+      ]
+    ];
+  }();
+  int salah = 0;
+  bool get susah => _sulit.contains(jawaban);
   int level = 0;
   String gambar = '', jawaban = '';
   List<String> huruf = [];
@@ -32,7 +52,9 @@ class _TebakState extends State<TebakGambar> {
   void initState() {
     super.initState();
     SharedPreferences.getInstance().then((p) {
-      if (mounted) muat(p.getInt('lvl_gambar') ?? 0);
+      if (!mounted) return;
+      salah = p.getInt('salah_gambar') ?? 0;
+      muat(p.getInt('lvl_gambar') ?? 0);
     });
   }
 
@@ -44,7 +66,7 @@ class _TebakState extends State<TebakGambar> {
         jawaban = s.substring(i + 1);
         final r = Random();
         huruf = jawaban.replaceAll(' ', '').split('')
-          ..addAll(List.generate(4, (_) => String.fromCharCode(65 + r.nextInt(26))))
+          ..addAll(List.generate(susah ? 7 : 3, (_) => String.fromCharCode(65 + r.nextInt(26))))
           ..shuffle();
         dipilih.clear();
         benar = null;
@@ -57,10 +79,41 @@ class _TebakState extends State<TebakGambar> {
     if (dipilih.length < butuh) return;
     final ok = dipilih.map((x) => huruf[x]).join() == jawaban.replaceAll(' ', '');
     setState(() => benar = ok);
+    final p = await SharedPreferences.getInstance();
     if (ok) {
-      final p = await SharedPreferences.getInstance();
       await p.setInt('lvl_gambar', level + 1);
+      return;
     }
+    salah++;
+    final kalah = salah >= batasSalah;
+    if (kalah) {
+      salah = 0;
+      await p.setInt('lvl_gambar', 0);
+    }
+    await p.setInt('salah_gambar', salah);
+    if (!mounted) return;
+    if (!kalah) {
+      await Future.delayed(const Duration(milliseconds: 700));
+      if (mounted) {
+        setState(() {
+          dipilih.clear();
+          benar = null;
+        });
+      }
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) => AlertDialog(
+        title: const Text('💀 Kesempatan habis'),
+        content: const Text('Kembali ke level 1.'),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Ulang')),
+        ],
+      ),
+    );
+    if (mounted) muat(0);
   }
 
   Widget kotak(String t, Color warna, VoidCallback? aksi) => GestureDetector(
@@ -83,6 +136,8 @@ class _TebakState extends State<TebakGambar> {
     return ListView(padding: const EdgeInsets.all(20), children: [
       Text('LEVEL ${level + 1}',
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, color: gold)),
+      Text('${susah ? '🔥 SULIT' : '🙂 MUDAH'}   ${'❤️' * (batasSalah - salah)}',
+          textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
       Container(
         margin: const EdgeInsets.symmetric(vertical: 24),
         padding: const EdgeInsets.symmetric(vertical: 40),
