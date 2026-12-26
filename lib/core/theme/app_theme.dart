@@ -15,4 +15,15 @@ final appTheme = ThemeData(
     secondary: Color(0xFF7628D9),
     surface: surface,
   ),
+  appBarTheme: const AppBarTheme(backgroundColor: bg, centerTitle: true),
+  cardTheme: CardThemeData(
+    color: surface,
+    margin: const EdgeInsets.only(bottom: 12),
+    shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: Color(0x557628D9))),
+  ),
+  navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: surface, indicatorColor: Color(0xFF7628D9)),
+  inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
 );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../core/services/setelan.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/efek.dart';
 import '../../models/target_model.dart';
 
 const _badge = [
@@ -9,7 +11,9 @@ const _badge = [
   ('Legend', 100),
 ];
 
-void rayakan(BuildContext context, int i) => showDialog<void>(
+void rayakan(BuildContext context, int i) {
+  if (i >= 3 && Setelan.efek) return pecah(context);
+  showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
         content: TweenAnimationBuilder<double>(
@@ -29,6 +33,7 @@ void rayakan(BuildContext context, int i) => showDialog<void>(
         ],
       ),
     );
+}
 
 class AchievementsView extends StatelessWidget {
   const AchievementsView(this.list, {super.key});
