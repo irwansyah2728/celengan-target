@@ -63,10 +63,14 @@ class _TargetPageState extends State<TargetPage> {
     final j = int.tryParse(jumlah) ?? 0;
     if (ok != true || j <= 0 || !mounted) return;
     if (!setor && j > t.saldo) return pesan('Saldo tidak cukup');
+    catat(setor ? j : -j, catatan.trim());
+  }
+
+  void catat(int jumlah, String catatan) {
     final sebelum = (t.persen * 4).floor();
-    setState(() => t.trx.add(Trx(setor ? j : -j, DateTime.now(), catatan.trim())));
+    setState(() => t.trx.add(Trx(jumlah, DateTime.now(), catatan)));
     widget.onUbah(t);
-    if (setor) pesta(context);
+    if (jumlah > 0) pesta(context);
     final sesudah = (t.persen * 4).floor();
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
@@ -121,6 +125,13 @@ class _TargetPageState extends State<TargetPage> {
                       child: OutlinedButton(
                           onPressed: () => transaksi(false),
                           child: const Text('Tarik'))),
+                ]),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, children: [
+                  for (final n in const [10000, 20000, 50000])
+                    ActionChip(
+                        label: Text('+${rupiah(n)}'),
+                        onPressed: () => catat(n, 'Setor cepat')),
                 ]),
               ]);
             }

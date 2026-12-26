@@ -6,6 +6,7 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
 import '../achievements/achievements_view.dart';
+import '../security/kunci.dart';
 import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
 import '../targets/target_page.dart';
@@ -115,6 +116,10 @@ class _DashboardPageState extends State<DashboardPage> {
           ]),
           actions: [
             IconButton(
+                tooltip: 'Kunci sidik jari',
+                icon: const Icon(Icons.fingerprint),
+                onPressed: () => aturKunci(context)),
+            IconButton(
                 tooltip: 'Periksa update',
                 icon: const Icon(Icons.system_update),
                 onPressed: () => cekUpdate(context, manual: true)),
@@ -161,9 +166,44 @@ class _DashboardPageState extends State<DashboardPage> {
           ]),
         ),
         const SizedBox(height: 16),
+        Card(
+          child: ListTile(
+            leading: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.elasticOut,
+              builder: (_, v, c) => Transform.scale(scale: v, child: c),
+              child: Icon(Icons.local_fire_department,
+                  size: 30 + streak(l).clamp(0, 14).toDouble(),
+                  color: streak(l) > 0 ? Colors.orange : Colors.grey),
+            ),
+            title: Text('Streak ${streak(l)} hari'),
+            subtitle: const Text('Setor tiap hari agar api tetap menyala'),
+          ),
+        ),
+        const SizedBox(height: 12),
         if (l.isEmpty) const Center(child: Text('Belum ada target.')),
         for (var n = 0; n < l.length; n++) Muncul(urutan: n, child: kartu(l[n])),
       ]),
     );
   }
+}
+
+/// Jumlah hari berturut-turut ada setoran, sampai hari ini atau kemarin.
+int streak(List<Target> l) {
+  final hari = {
+    for (final t in l)
+      for (final x in t.trx)
+        if (x.jumlah > 0) DateTime.utc(x.waktu.year, x.waktu.month, x.waktu.day)
+  };
+  final n = DateTime.now();
+  const sehari = Duration(days: 1);
+  var d = DateTime.utc(n.year, n.month, n.day);
+  if (!hari.contains(d)) d = d.subtract(sehari);
+  var jumlah = 0;
+  while (hari.contains(d)) {
+    jumlah++;
+    d = d.subtract(sehari);
+  }
+  return jumlah;
 }
