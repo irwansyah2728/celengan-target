@@ -7,6 +7,7 @@ import '../achievements/achievements_view.dart';
 import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
 import '../targets/target_page.dart';
+import '../updater/updater.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -22,6 +23,9 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) cekUpdate(context);
+    });
     Storage.muat().then((v) {
       if (mounted) setState(() => list = v);
     }).catchError((_) {
@@ -94,6 +98,12 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       appBar: AppBar(
           title: const Text('Celengan Target'),
+          actions: [
+            IconButton(
+                tooltip: 'Periksa update',
+                icon: const Icon(Icons.system_update),
+                onPressed: () => cekUpdate(context, manual: true)),
+          ],
           leading: Padding(
               padding: const EdgeInsets.all(8),
               child: Image.asset('assets/images/logo.png'))),
