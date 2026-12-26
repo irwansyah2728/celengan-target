@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../core/constants/kategori.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
+import '../../shared/widgets/foto.dart';
 
 /// Form tambah/edit target. Mengembalikan true jika disimpan.
 Future<Target?> formTarget(BuildContext context, [Target? lama]) {
@@ -10,6 +11,7 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
   var nominal = lama?.nominal.toString() ?? '';
   var deadline = lama?.deadline;
   var jenis = lama?.kategori ?? 0;
+  var foto = lama?.foto;
   return showDialog<Target>(
     context: context,
     builder: (c) => StatefulBuilder(
@@ -40,6 +42,16 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
                   onSelected: (_) => set(() => jenis = k),
                 ),
             ]),
+            const SizedBox(height: 8),
+            if (foto != null) Foto(foto!, lebar: 220, tinggi: 140),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.add_photo_alternate),
+              label: Text(foto == null ? 'Tambah foto impian' : 'Ganti foto'),
+              onPressed: () async {
+                final f = await pilihFoto();
+                if (f != null && c.mounted) set(() => foto = f);
+              },
+            ),
             TextButton.icon(
               icon: const Icon(Icons.event),
               label: Text(deadline == null
@@ -71,6 +83,7 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
                       nominal: n,
                       deadline: deadline,
                       kategori: jenis,
+                      foto: foto,
                       trx: lama?.trx));
             },
             child: const Text('Simpan'),

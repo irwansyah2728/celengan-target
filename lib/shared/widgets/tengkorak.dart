@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/setelan.dart';
+import '../../core/theme/app_theme.dart';
+import 'foto.dart';
 
-/// Tengkorak melayang dengan mata berkedip.
+/// Gambar beranda yang melayang. Ketuk untuk menggantinya.
 class Tengkorak extends StatefulWidget {
   const Tengkorak({super.key});
   @override
@@ -11,12 +15,16 @@ class Tengkorak extends StatefulWidget {
 
 class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMixin {
   late final AnimationController c;
+  String? foto;
 
   @override
   void initState() {
     super.initState();
     c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
     if (Setelan.efek) c.repeat();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => foto = p.getString('avatar'));
+    });
   }
 
   @override
@@ -25,32 +33,89 @@ class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMix
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: c,
-          child: Image.asset('assets/images/logo.png', width: 180, height: 180),
-          builder: (_, gambar) {
-            final kedip = c.value > 0.46 && c.value < 0.5;
-            return Transform.translate(
-              offset: Offset(0, sin(c.value * 2 * pi) * 5),
-              child: Stack(children: [
-                gambar!,
-                for (final x in const [0.445, 0.575])
-                  Positioned(
-                    left: 180 * x - 7,
-                    top: 180 * 0.365 - 3,
-                    child: Container(
-                      width: 14,
-                      height: kedip ? 1 : 6,
-                      decoration: const BoxDecoration(boxShadow: [
-                        BoxShadow(color: Color(0xCCB84DFF), blurRadius: 10, spreadRadius: 1),
-                      ]),
-                    ),
-                  ),
-              ]),
-            );
-          },
+  Future<void> ganti() async {
+    final pilih = await showModalBottomSheet<String>(
+      context: context,
+      builder: (s) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Pilih foto dari galeri'),
+              onTap: () => Navigator.pop(s, 'galeri')),
+          ListTile(
+              leading: const Icon(Icons.restore),
+              title: const Text('Pakai tengkorak lagi'),
+              onTap: () => Navigator.pop(s, 'asli')),
+        ]),
+      ),
+    );
+    if (pilih == null) return;
+    final baru = pilih == 'galeri' ? await pilihFoto() : null;
+    if (pilih == 'galeri' && baru == null) return;
+    final p = await SharedPreferences.getInstance();
+    if (baru == null) {
+      await p.remove('avatar');
+    } else {
+      await p.setString('avatar', baru);
+    }
+    if (mounted) setState(() => foto = baru);
+  }
+
+  Widget gambar(bool kedip) {
+    final f = foto;
+    if (f != null) {
+      return Center(
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(colors: [primary, accent]),
+              boxShadow: [BoxShadow(color: Color(0x99B84DFF), blurRadius: 22)]),
+          child: ClipOval(
+            child: Image.file(File(f),
+                width: 160,
+                height: 160,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Image.asset('assets/images/logo.png', width: 160, height: 160)),
+          ),
         ),
+      );
+    }
+    return Stack(children: [
+      Image.asset('assets/images/logo.png', width: 180, height: 180),
+      for (final x in const [0.445, 0.575])
+        Positioned(
+          left: 180 * x - 7,
+          top: 180 * 0.365 - 3,
+          child: Container(
+            width: 14,
+            height: kedip ? 1 : 6,
+            decoration: const BoxDecoration(boxShadow: [
+              BoxShadow(color: Color(0xCCB84DFF), blurRadius: 10, spreadRadius: 1),
+            ]),
+          ),
+        ),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: ganti,
+        child: Stack(alignment: Alignment.bottomRight, children: [
+          SizedBox(
+            width: 180,
+            height: 180,
+            child: AnimatedBuilder(
+              animation: c,
+              builder: (_, __) => Transform.translate(
+                offset: Offset(0, sin(c.value * 2 * pi) * 5),
+                child: gambar(c.value > 0.46 && c.value < 0.5),
+              ),
+            ),
+          ),
+          const CircleAvatar(
+              radius: 14, backgroundColor: primary, child: Icon(Icons.edit, size: 15)),
+        ]),
       );
 }

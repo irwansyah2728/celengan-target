@@ -5,6 +5,7 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../achievements/achievements_view.dart';
 import '../../shared/widgets/efek.dart';
+import '../../shared/widgets/foto.dart';
 import '../../shared/widgets/toples.dart';
 import 'target_form.dart';
 
@@ -149,6 +150,10 @@ class _TargetPageState extends State<TargetPage> {
           itemBuilder: (_, n) {
             if (n == 0) {
               return Column(children: [
+                if (t.foto != null) ...[
+                  Foto(t.foto!, lebar: double.infinity, tinggi: 210),
+                  const SizedBox(height: 12),
+                ],
                 Toples(t.persen),
                 Text(uang(t.saldo),
                     style: const TextStyle(fontSize: 34, color: accent)),

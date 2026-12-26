@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
+import '../../shared/widgets/foto.dart';
 import '../../shared/widgets/tengkorak.dart';
 import '../../shared/widgets/toples.dart';
 import '../../shared/widgets/partikel.dart';
@@ -120,7 +121,10 @@ class _DashboardPageState extends State<DashboardPage> {
                         style: const TextStyle(color: gold)),
                 ]),
               ),
-              const Icon(Icons.chevron_right),
+              if (t.foto != null)
+                Foto(t.foto!, lebar: 72, tinggi: 72)
+              else
+                const Icon(Icons.chevron_right),
             ]),
           ),
         ),
