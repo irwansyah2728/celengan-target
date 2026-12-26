@@ -8,6 +8,7 @@ import '../../core/services/setelan.dart';
 import '../../core/services/storage.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/tengkorak.dart';
+import '../../shared/widgets/ikon_neon.dart';
 import '../security/kunci.dart';
 import '../updater/updater.dart';
 
@@ -96,7 +97,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget saklar(String judul, IconData ikon, bool nilai, String kunciPref) =>
       SwitchListTile(
-        secondary: Icon(ikon),
+        secondary: IkonNeon(ikon, ikon.codePoint),
         title: Text(judul),
         value: nilai,
         onChanged: (v) async {
@@ -106,7 +107,7 @@ class _SettingsPageState extends State<SettingsPage> {
       );
 
   Widget menu(String judul, IconData ikon, VoidCallback aksi) => ListTile(
-      leading: Icon(ikon),
+      leading: IkonNeon(ikon, ikon.codePoint),
       title: Text(judul),
       trailing: const Icon(Icons.chevron_right),
       onTap: aksi);
@@ -119,7 +120,7 @@ class _SettingsPageState extends State<SettingsPage> {
         body: ListView(padding: const EdgeInsets.all(16), children: [
           grup([
             SwitchListTile(
-              secondary: const Icon(Icons.fingerprint),
+              secondary: const IkonNeon(Icons.fingerprint_rounded, 1),
               title: const Text('Kunci sidik jari'),
               value: kunci,
               onChanged: (_) async {
@@ -166,7 +167,7 @@ class _SettingsPageState extends State<SettingsPage> {
             menu('Periksa update', Icons.system_update,
                 () => cekUpdate(context, manual: true)),
             ListTile(
-                leading: const Icon(Icons.info),
+                leading: const IkonNeon(Icons.info_rounded, 4),
                 title: const Text('Versi aplikasi'),
                 trailing: Text(versi)),
           ]),

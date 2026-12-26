@@ -19,7 +19,7 @@ class GameView extends StatelessWidget {
       ('Susun Puzzle', '🧩', '30 level', Color(0xFF7628D9), Puzzle()),
       ('Memory Card', '🃏', 'Cari pasangannya', Color(0xFF1FA2FF), Memori()),
       ('Tangkap Koin', '🪙', 'Jangan sampai jatuh', Color(0xFFFF9F1C), TangkapKoin()),
-      ('Perang Strategi', '🛡️', 'Kelola negara fiktif', Color(0xFF5F7F3F), PerangStrategi()),
+      ('Perang Benua', '⚔️', 'Kalahkan 5 musuh', Color(0xFF5F7F3F), PerangStrategi()),
     ];
     return ListView(padding: const EdgeInsets.all(16), children: [
       Pet(list),

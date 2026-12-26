@@ -24,6 +24,7 @@ Future<Target?> formTarget(BuildContext context, [Target? lama]) {
               decoration: const InputDecoration(labelText: 'Nama tabungan'),
               onChanged: (v) => nama = v,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               initialValue: nominal,
               decoration: const InputDecoration(labelText: 'Target (Rp)'),

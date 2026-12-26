@@ -6,6 +6,7 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/foto.dart';
+import '../../shared/widgets/ikon_neon.dart';
 import '../../shared/widgets/tengkorak.dart';
 import '../../shared/widgets/toples.dart';
 import '../../shared/widgets/partikel.dart';
@@ -79,27 +80,32 @@ class _DashboardPageState extends State<DashboardPage> {
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
+  // Menu aktif melebar dan menampilkan namanya.
   Widget menu(int i, IconData ikon, String nama) {
     final aktif = tab == i;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => tab = i),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutBack,
-            padding: EdgeInsets.symmetric(horizontal: aktif ? 14 : 6, vertical: 4),
-            decoration: BoxDecoration(
-              color: aktif ? const Color(0xFF3A146B) : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                if (aktif) const BoxShadow(color: Color(0x88B84DFF), blurRadius: 12),
-              ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => tab = i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.all(7),
+        decoration: BoxDecoration(
+          color: aktif ? const Color(0xFF3A146B) : Colors.transparent,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          AnimatedScale(
+              scale: aktif ? 1 : 0.88,
+              duration: const Duration(milliseconds: 280),
+              child: IkonNeon(ikon, i)),
+          if (aktif)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(nama,
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
-            child: Icon(ikon, size: 28, color: aktif ? accent : Colors.white70),
-          ),
-          const SizedBox(height: 2),
-          Text(nama, style: TextStyle(fontSize: 11, color: aktif ? accent : Colors.white70)),
         ]),
       ),
     );
@@ -225,31 +231,41 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Celengan Target'), actions: [
-        IconButton(icon: const Icon(Icons.settings), onPressed: pengaturan),
+        IconButton(
+            icon: const IkonNeon(Icons.settings_rounded, 0, ukuran: 34),
+            onPressed: pengaturan),
+        const SizedBox(width: 6),
       ]),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton.large(
-        shape: const CircleBorder(),
-        backgroundColor: primary,
-        onPressed: () async {
-          final t = await formTarget(context);
-          if (t != null && mounted) ubah(() => l.add(t));
-        },
-        child: const Icon(Icons.add_rounded, size: 46, color: Colors.white),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        color: surface,
-        height: 78,
-        padding: EdgeInsets.zero,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
-        child: Row(children: [
-          menu(0, Icons.home_rounded, 'Beranda'),
-          menu(1, Icons.sports_esports_rounded, 'Main'),
-          const SizedBox(width: 100),
-          menu(2, Icons.bar_chart_rounded, 'Statistik'),
-          menu(3, Icons.emoji_events_rounded, 'Prestasi'),
-        ]),
+      floatingActionButton: tab != 0
+          ? null
+          : FloatingActionButton.extended(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Target'),
+              onPressed: () async {
+                final t = await formTarget(context);
+                if (t != null && mounted) ubah(() => l.add(t));
+              },
+            ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          height: 72,
+          margin: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: const Color(0x887628D9)),
+            boxShadow: const [BoxShadow(color: Color(0x55B84DFF), blurRadius: 18)],
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            menu(0, Icons.cottage_rounded, 'Beranda'),
+            menu(1, Icons.sports_esports_rounded, 'Main'),
+            menu(2, Icons.insights_rounded, 'Statistik'),
+            menu(3, Icons.military_tech_rounded, 'Prestasi'),
+          ]),
+        ),
       ),
       body: Stack(key: ValueKey(Setelan.efek), children: [
        const Positioned.fill(child: Partikel()),
@@ -261,7 +277,10 @@ class _DashboardPageState extends State<DashboardPage> {
               ? DefaultTabController(
                   length: 2,
                   child: Column(children: [
-                    const TabBar(tabs: [Tab(text: 'Arena'), Tab(text: 'Game')]),
+                    const TabBar(dividerColor: Colors.transparent, tabs: [
+                      Tab(icon: IkonNeon(Icons.casino_rounded, 2), text: 'Arena'),
+                      Tab(icon: IkonNeon(Icons.videogame_asset_rounded, 3), text: 'Game'),
+                    ]),
                     Expanded(
                         child: TabBarView(
                             children: [ArenaView(l, onSetor: setor), GameView(l)])),
