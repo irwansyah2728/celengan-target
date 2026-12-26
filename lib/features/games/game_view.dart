@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../models/target_model.dart';
+import 'balok.dart';
 import 'games.dart';
+import 'puzzle.dart';
+import 'tebak_gambar.dart';
 import 'pet.dart';
 
 class GameView extends StatelessWidget {
@@ -10,8 +13,9 @@ class GameView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const menu = [
-      ('Tebak Gambar', '🖼️', 'Gabungkan gambarnya', Color(0xFFFF4D8D), TebakGambar()),
-      ('Susun Puzzle', '🧩', 'Rangkai tengkorak', Color(0xFF7628D9), Puzzle()),
+      ('Balok Meledak', '🟪', 'Penuhi baris, ledakkan', Color(0xFFB84DFF), BalokMeledak()),
+      ('Tebak Gambar', '🖼️', 'Susun hurufnya', Color(0xFFFF4D8D), TebakGambar()),
+      ('Susun Puzzle', '🧩', '30 level', Color(0xFF7628D9), Puzzle()),
       ('Memory Card', '🃏', 'Cari pasangannya', Color(0xFF1FA2FF), Memori()),
       ('Tangkap Koin', '🪙', 'Jangan sampai jatuh', Color(0xFFFF9F1C), TangkapKoin()),
     ];
