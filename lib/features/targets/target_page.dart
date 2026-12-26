@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../achievements/achievements_view.dart';
+import '../../shared/widgets/efek.dart';
 import 'target_form.dart';
 
 class TargetPage extends StatefulWidget {
@@ -65,6 +66,7 @@ class _TargetPageState extends State<TargetPage> {
     final sebelum = (t.persen * 4).floor();
     setState(() => t.trx.add(Trx(setor ? j : -j, DateTime.now(), catatan.trim())));
     widget.onUbah(t);
+    if (setor) pesta(context);
     final sesudah = (t.persen * 4).floor();
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }

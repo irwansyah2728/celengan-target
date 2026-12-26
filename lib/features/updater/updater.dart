@@ -98,28 +98,56 @@ class _DialogUpdateState extends State<_DialogUpdate> {
   Widget build(BuildContext context) {
     final d = widget.d;
     final wajib = d['mandatory'] == true;
+    final total = (d['fileSize'] as int) / 1048576;
+    final baru = '${d['changelog']}'
+        .split(RegExp(r'[;\n]'))
+        .map((x) => x.trim())
+        .where((x) => x.isNotEmpty);
+    final p = progres;
     return PopScope(
-      canPop: !wajib && progres == null,
+      canPop: !wajib && p == null,
       child: AlertDialog(
-        title: const Text('Update tersedia'),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: Color(0xFFB84DFF))),
+        title: Text('Update v${d['version']}'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Versi ${widget.lama} → ${d['version']}'),
-            Text('Ukuran ${((d['fileSize'] as int) / 1048576).toStringAsFixed(1)} MB'),
+            Text('v${widget.lama} → v${d['version']}  •  ${total.toStringAsFixed(1)} MB'),
+            const SizedBox(height: 16),
+            const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Yang baru:', style: TextStyle(fontWeight: FontWeight.bold))),
+            for (final x in baru)
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('✦ ', style: TextStyle(color: Color(0xFFFFD166))),
+                Expanded(child: Text(x)),
+              ]),
+            if (p != null) ...[
+              const SizedBox(height: 20),
+              Stack(alignment: Alignment.center, children: [
+                SizedBox(
+                    width: 120,
+                    height: 120,
+                    child: CircularProgressIndicator(
+                        value: p, strokeWidth: 10, backgroundColor: Colors.white12)),
+                Text('${(p * 100).floor()}%',
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+              ]),
+              const SizedBox(height: 8),
+              Text('${(p * total).toStringAsFixed(1)} / ${total.toStringAsFixed(1)} MB'),
+            ],
             const SizedBox(height: 8),
-            Text('${d['changelog']}'),
-            const SizedBox(height: 12),
-            if (progres != null) LinearProgressIndicator(value: progres),
-            Text(status),
+            Text(status, textAlign: TextAlign.center),
           ]),
         ),
         actions: [
           if (!wajib)
             TextButton(
-                onPressed: progres == null ? () => Navigator.pop(context) : null,
+                onPressed: p == null ? () => Navigator.pop(context) : null,
                 child: const Text('Nanti')),
           FilledButton(
-              onPressed: progres == null ? unduh : null,
+              onPressed: p == null ? unduh : null,
               child: const Text('Update sekarang')),
         ],
       ),

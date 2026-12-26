@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/services/storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
+import '../../shared/widgets/efek.dart';
 import '../achievements/achievements_view.dart';
 import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
@@ -53,7 +55,13 @@ class _DashboardPageState extends State<DashboardPage> {
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${rupiah(t.saldo)} / ${rupiah(t.nominal)}'),
           const SizedBox(height: 8),
-          LinearProgressIndicator(value: t.persen, minHeight: 8),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: t.persen),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => LinearProgressIndicator(
+                value: v, minHeight: 8, borderRadius: BorderRadius.circular(8)),
+          ),
           const SizedBox(height: 6),
           Text(t.sisa == 0 ? 'Tercapai!' : 'Sisa ${rupiah(t.sisa)}'),
           if (t.perHari != null)
@@ -97,7 +105,14 @@ class _DashboardPageState extends State<DashboardPage> {
     final dekat = l.where((t) => t.persen >= 0.75 && t.sisa > 0).length;
     return Scaffold(
       appBar: AppBar(
-          title: const Text('Celengan Target'),
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Celengan Target'),
+            FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (_, x) => Text(x.hasData ? 'v${x.data!.version}' : '',
+                  style: const TextStyle(fontSize: 12, color: accent)),
+            ),
+          ]),
           actions: [
             IconButton(
                 tooltip: 'Periksa update',
@@ -135,14 +150,19 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Total tabungan'),
-            Text(rupiah(total),
-                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: total.toDouble()),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => Text(rupiah(v.round()),
+                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
+            ),
             Text('$aktif target aktif, $dekat hampir tercapai'),
           ]),
         ),
         const SizedBox(height: 16),
         if (l.isEmpty) const Center(child: Text('Belum ada target.')),
-        for (final t in l) kartu(t),
+        for (var n = 0; n < l.length; n++) Muncul(urutan: n, child: kartu(l[n])),
       ]),
     );
   }
