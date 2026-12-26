@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,25 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/setelan.dart';
 import '../../core/theme/app_theme.dart';
 
-// Tiap bentuk: baris dipisah koma, 1 = balok.
-const _bentuk = [
-  '1', '11', '1,1', '111', '1,1,1', '1111', '1,1,1,1', '11,11', '111,111,111',
-  '10,11', '01,11', '11,10', '11,01', '111,010', '100,100,111', '110,011', '011,110',
-];
-const _warna = [primary, accent, gold, Color(0xFFFF4D8D), Color(0xFF1FA2FF)];
-
-class _Balok {
-  _Balok(String s, this.warna)
-      : lebar = s.split(',').first.length,
-        tinggi = s.split(',').length,
-        sel = [
-          for (final (y, baris) in s.split(',').indexed)
-            for (var x = 0; x < baris.length; x++)
-              if (baris[x] == '1') Point(x, y)
-        ];
-  final int warna, lebar, tinggi;
-  final List<Point<int>> sel;
-}
+const _lebar = 10, _tinggi = 16;
+const _bentuk = ['1111', '11,11', '010,111', '100,111', '001,111', '110,011', '011,110'];
+const _warna = [accent, gold, primary, Color(0xFF1FA2FF), Color(0xFFFF9F1C), Color(0xFFFF4D8D), Colors.green];
 
 class BalokMeledak extends StatefulWidget {
   const BalokMeledak({super.key});
@@ -31,164 +16,230 @@ class BalokMeledak extends StatefulWidget {
   State<BalokMeledak> createState() => _BalokState();
 }
 
-class _BalokState extends State<BalokMeledak> {
-  final papan = List<int>.filled(64, -1);
-  final kunciPapan = GlobalKey();
-  List<_Balok?> stok = [];
-  Point<int>? bayang;
-  _Balok? dibawa;
-  int skor = 0, rekor = 0;
-  bool habis = false;
+class _BalokState extends State<BalokMeledak> with WidgetsBindingObserver {
+  final papan = List<int>.filled(_lebar * _tinggi, -1);
+  List<Point<int>> balok = [], berikut = [];
+  int warna = 0, warnaBerikut = 0, x = 3, y = 0, skor = 0, baris = 0, rekor = 0;
+  bool habis = false, jeda = false;
+  double geser = 0;
+  Timer? timer;
 
   @override
   void initState() {
     super.initState();
-    isiStok();
+    WidgetsBinding.instance.addObserver(this);
+    ulang();
     SharedPreferences.getInstance().then((p) {
-      if (mounted) setState(() => rekor = p.getInt('best_balok') ?? 0);
+      if (mounted) setState(() => rekor = p.getInt('best_jatuh') ?? 0);
     });
   }
 
-  void isiStok() {
-    final r = Random();
-    stok = List.generate(
-        3, (_) => _Balok(_bentuk[r.nextInt(_bentuk.length)], r.nextInt(_warna.length)));
+  @override
+  void dispose() {
+    timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
-  bool muat(_Balok b, int x, int y) => b.sel.every((s) {
-        final cx = x + s.x, cy = y + s.y;
-        return cx >= 0 && cx < 8 && cy >= 0 && cy < 8 && papan[cy * 8 + cx] < 0;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s != AppLifecycleState.resumed && mounted) setState(() => jeda = true);
+  }
+
+  List<Point<int>> buat(int i) => [
+        for (final (b, isi) in _bentuk[i].split(',').indexed)
+          for (var k = 0; k < isi.length; k++)
+            if (isi[k] == '1') Point(k, b)
+      ];
+
+  void acakBerikut() {
+    warnaBerikut = Random().nextInt(_bentuk.length);
+    berikut = buat(warnaBerikut);
+  }
+
+  void ulang() {
+    papan.fillRange(0, papan.length, -1);
+    skor = baris = 0;
+    habis = jeda = false;
+    acakBerikut();
+    munculkan();
+    jalankan();
+  }
+
+  // Makin banyak baris, makin cepat.
+  void jalankan() {
+    timer?.cancel();
+    timer = Timer.periodic(Duration(milliseconds: max(150, 700 - baris * 20)), (_) {
+      if (!jeda && !habis) setState(turun);
+    });
+  }
+
+  bool muat(List<Point<int>> b, int px, int py) => b.every((s) {
+        final cx = px + s.x, cy = py + s.y;
+        return cx >= 0 && cx < _lebar && cy < _tinggi && papan[cy * _lebar + cx] < 0;
       });
 
-  void taruh(int i, Point<int> p) {
-    final b = stok[i]!;
-    if (!muat(b, p.x, p.y)) return;
-    for (final s in b.sel) {
-      papan[(p.y + s.y) * 8 + p.x + s.x] = b.warna;
+  void munculkan() {
+    balok = berikut;
+    warna = warnaBerikut;
+    acakBerikut();
+    x = 3;
+    y = 0;
+    if (!muat(balok, x, y)) habis = true;
+  }
+
+  bool turun() {
+    if (muat(balok, x, y + 1)) {
+      y++;
+      return true;
     }
-    skor += b.sel.length;
-    stok[i] = null;
-    final penuh = <int>{};
-    var garis = 0;
-    for (var a = 0; a < 8; a++) {
-      final baris = List.generate(8, (j) => a * 8 + j);
-      final kolom = List.generate(8, (j) => j * 8 + a);
-      for (final g in [baris, kolom]) {
-        if (g.every((c) => papan[c] >= 0)) {
-          penuh.addAll(g);
-          garis++;
-        }
+    for (final s in balok) {
+      papan[(y + s.y) * _lebar + x + s.x] = warna;
+    }
+    var hilang = 0;
+    for (var r = 0; r < _tinggi; r++) {
+      final a = r * _lebar;
+      if (papan.sublist(a, a + _lebar).every((c) => c >= 0)) {
+        papan.setRange(_lebar, a + _lebar, papan.sublist(0, a));
+        papan.fillRange(0, _lebar, -1);
+        hilang++;
       }
     }
-    for (final c in penuh) {
-      papan[c] = -1;
-    }
-    if (garis > 0) {
-      skor += garis * garis * 10;
+    if (hilang > 0) {
+      baris += hilang;
+      skor += hilang * hilang * 100;
       if (Setelan.getar) HapticFeedback.heavyImpact();
+      jalankan();
     }
-    if (stok.every((x) => x == null)) isiStok();
-    habis = !stok.whereType<_Balok>().any(
-        (b) => List.generate(64, (c) => c).any((c) => muat(b, c % 8, c ~/ 8)));
+    skor += 4;
     if (skor > rekor) {
       rekor = skor;
-      SharedPreferences.getInstance().then((p) => p.setInt('best_balok', rekor));
+      SharedPreferences.getInstance().then((p) => p.setInt('best_jatuh', rekor));
+    }
+    munculkan();
+    return false;
+  }
+
+  bool get main => !habis && !jeda;
+
+  void pindah(int d) {
+    if (main && muat(balok, x + d, y)) setState(() => x += d);
+  }
+
+  void putar() {
+    if (!main) return;
+    final h = balok.map((s) => s.y).reduce(max) + 1;
+    final baru = [for (final s in balok) Point(h - 1 - s.y, s.x)];
+    for (final d in const [0, -1, 1, -2, 2, -3]) {
+      if (muat(baru, x + d, y)) {
+        setState(() {
+          balok = baru;
+          x += d;
+        });
+        return;
+      }
     }
   }
 
-  Point<int> posisi(Offset global, double sel) {
-    final box = kunciPapan.currentContext!.findRenderObject() as RenderBox;
-    final o = box.globalToLocal(global);
-    return Point((o.dx / sel).round(), (o.dy / sel).round());
+  void jatuhkan() {
+    if (!main) return;
+    setState(() {
+      while (turun()) {}
+    });
   }
 
-  Widget ubin(Color warna, double sisi) => AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: sisi,
-        height: sisi,
-        padding: const EdgeInsets.all(1.5),
-        child: DecoratedBox(
-            decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(5))),
-      );
-
-  Widget bentuk(_Balok b, double sel) => SizedBox(
-        width: b.lebar * sel,
-        height: b.tinggi * sel,
-        child: Stack(children: [
-          for (final s in b.sel)
-            Positioned(left: s.x * sel, top: s.y * sel, child: ubin(_warna[b.warna], sel)),
-        ]),
+  Widget tombol(IconData ikon, VoidCallback aksi) => Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(68), padding: EdgeInsets.zero),
+            onPressed: aksi,
+            child: Icon(ikon, size: 38),
+          ),
+        ),
       );
 
   @override
   Widget build(BuildContext context) {
-    final sel = min(MediaQuery.of(context).size.width - 32, 360.0) / 8;
-    final bayangan = <int>{
-      if (bayang != null && dibawa != null && muat(dibawa!, bayang!.x, bayang!.y))
-        for (final s in dibawa!.sel) (bayang!.y + s.y) * 8 + bayang!.x + s.x
+    final aktif = {
+      if (!habis)
+        for (final s in balok) (y + s.y) * _lebar + x + s.x
     };
-    // DragTarget membungkus seluruh layar agar baris bawah tetap terjangkau.
-    return DragTarget<int>(
-      onMove: (d) => setState(() {
-        dibawa = stok[d.data];
-        bayang = posisi(d.offset, sel);
-      }),
-      onAcceptWithDetails: (d) => setState(() {
-        taruh(d.data, posisi(d.offset, sel));
-        bayang = null;
-      }),
-      builder: (_, __, ___) => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('$skor', style: const TextStyle(fontSize: 46, color: gold)),
+    var dasar = y;
+    while (!habis && muat(balok, x, dasar + 1)) {
+      dasar++;
+    }
+    final bayang = {for (final s in balok) (dasar + s.y) * _lebar + x + s.x};
+    return Column(children: [
+      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+        Text('Skor $skor', style: const TextStyle(fontSize: 22, color: gold)),
         Text('Rekor $rekor'),
-        const SizedBox(height: 12),
-        SizedBox(
-          key: kunciPapan,
-          width: sel * 8,
-          height: sel * 8,
-          child: Wrap(children: [
-            for (var c = 0; c < 64; c++)
-              ubin(
-                  papan[c] >= 0
-                      ? _warna[papan[c]]
-                      : bayangan.contains(c) ? Colors.white30 : surface,
-                  sel),
-          ]),
-        ),
-        const SizedBox(height: 24),
-        if (habis)
-          FilledButton(
-              onPressed: () => setState(() {
-                    papan.fillRange(0, 64, -1);
-                    skor = 0;
-                    habis = false;
-                    isiStok();
-                  }),
-              child: const Text('Tidak muat lagi. Main ulang'))
-        else
-          SizedBox(
-            height: 110,
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-              for (var i = 0; i < 3; i++)
-                SizedBox(
-                  width: 100,
-                  child: stok[i] == null
-                      ? null
-                      : Center(
-                          child: Draggable<int>(
-                            data: i,
-                            // Balok melayang di atas jari supaya kelihatan.
-                            dragAnchorStrategy: (_, __, ___) => Offset(
-                                stok[i]!.lebar * sel / 2, stok[i]!.tinggi * sel + 50),
-                            feedback: bentuk(stok[i]!, sel),
-                            childWhenDragging: const SizedBox(),
-                            onDragEnd: (_) => setState(() => bayang = null),
-                            child: bentuk(stok[i]!, 18),
-                          ),
-                        ),
-                ),
-            ]),
-          ),
+        IconButton(
+            icon: Icon(jeda ? Icons.play_arrow : Icons.pause),
+            onPressed: () => setState(() => jeda = !jeda)),
       ]),
-    );
+      Expanded(
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: _lebar / _tinggi,
+            child: GestureDetector(
+              onTap: putar,
+              onHorizontalDragUpdate: (d) {
+                geser += d.delta.dx;
+                if (geser.abs() > 24) {
+                  pindah(geser > 0 ? 1 : -1);
+                  geser = 0;
+                }
+              },
+              child: Stack(fit: StackFit.expand, children: [
+                GridView.count(
+                  crossAxisCount: _lebar,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (var c = 0; c < papan.length; c++)
+                      Container(
+                        margin: const EdgeInsets.all(1),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: aktif.contains(c)
+                                ? _warna[warna]
+                                : papan[c] >= 0
+                                    ? _warna[papan[c]]
+                                    : !habis && bayang.contains(c) ? Colors.white24 : surface),
+                      ),
+                  ],
+                ),
+                if (habis || jeda)
+                  ColoredBox(
+                    color: Colors.black87,
+                    child: Center(
+                      child: FilledButton(
+                          onPressed: () => setState(() {
+                                if (habis) {
+                                  ulang();
+                                } else {
+                                  jeda = false;
+                                }
+                              }),
+                          child: Text(habis ? 'Game over. Main lagi' : 'Lanjutkan')),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(children: [
+          tombol(Icons.arrow_left, () => pindah(-1)),
+          tombol(Icons.rotate_right, putar),
+          tombol(Icons.arrow_right, () => pindah(1)),
+          tombol(Icons.keyboard_double_arrow_down, jatuhkan),
+        ]),
+      ),
+    ]);
   }
 }
