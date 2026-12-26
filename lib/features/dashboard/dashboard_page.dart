@@ -79,6 +79,32 @@ class _DashboardPageState extends State<DashboardPage> {
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
+  Widget menu(int i, IconData ikon, String nama) {
+    final aktif = tab == i;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => tab = i),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutBack,
+            padding: EdgeInsets.symmetric(horizontal: aktif ? 14 : 6, vertical: 4),
+            decoration: BoxDecoration(
+              color: aktif ? const Color(0xFF3A146B) : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                if (aktif) const BoxShadow(color: Color(0x88B84DFF), blurRadius: 12),
+              ],
+            ),
+            child: Icon(ikon, size: 28, color: aktif ? accent : Colors.white70),
+          ),
+          const SizedBox(height: 2),
+          Text(nama, style: TextStyle(fontSize: 11, color: aktif ? accent : Colors.white70)),
+        ]),
+      ),
+    );
+  }
+
   Widget kartu(Target t) => Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -201,27 +227,30 @@ class _DashboardPageState extends State<DashboardPage> {
       appBar: AppBar(title: const Text('Celengan Target'), actions: [
         IconButton(icon: const Icon(Icons.settings), onPressed: pengaturan),
       ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
-          NavigationDestination(icon: Icon(Icons.casino), label: 'Arena'),
-          NavigationDestination(icon: Icon(Icons.sports_esports), label: 'Game'),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Statistik'),
-          NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Prestasi'),
-        ],
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton.large(
+        shape: const CircleBorder(),
+        backgroundColor: primary,
+        onPressed: () async {
+          final t = await formTarget(context);
+          if (t != null && mounted) ubah(() => l.add(t));
+        },
+        child: const Icon(Icons.add_rounded, size: 46, color: Colors.white),
       ),
-      floatingActionButton: tab != 0
-          ? null
-          : FloatingActionButton.extended(
-              icon: const Icon(Icons.add),
-              label: const Text('Target'),
-              onPressed: () async {
-                final t = await formTarget(context);
-                if (t != null && mounted) ubah(() => l.add(t));
-              },
-            ),
+      bottomNavigationBar: BottomAppBar(
+        color: surface,
+        height: 78,
+        padding: EdgeInsets.zero,
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 8,
+        child: Row(children: [
+          menu(0, Icons.home_rounded, 'Beranda'),
+          menu(1, Icons.sports_esports_rounded, 'Main'),
+          const SizedBox(width: 100),
+          menu(2, Icons.bar_chart_rounded, 'Statistik'),
+          menu(3, Icons.emoji_events_rounded, 'Prestasi'),
+        ]),
+      ),
       body: Stack(key: ValueKey(Setelan.efek), children: [
        const Positioned.fill(child: Partikel()),
        Positioned.fill(child: AnimatedSwitcher(
@@ -229,14 +258,19 @@ class _DashboardPageState extends State<DashboardPage> {
         child: KeyedSubtree(
           key: ValueKey(tab),
           child: tab == 1
-              ? ArenaView(l, onSetor: setor)
+              ? DefaultTabController(
+                  length: 2,
+                  child: Column(children: [
+                    const TabBar(tabs: [Tab(text: 'Arena'), Tab(text: 'Game')]),
+                    Expanded(
+                        child: TabBarView(
+                            children: [ArenaView(l, onSetor: setor), GameView(l)])),
+                  ]))
               : tab == 2
-                  ? GameView(l)
+                  ? StatisticsView(l)
                   : tab == 3
-                      ? StatisticsView(l)
-                      : tab == 4
-                          ? AchievementsView(l)
-                          : beranda(l),
+                      ? AchievementsView(l)
+                      : beranda(l),
         ),
       )),
       ]),
