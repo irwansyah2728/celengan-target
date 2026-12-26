@@ -6,6 +6,7 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/tengkorak.dart';
+import '../../shared/widgets/toples.dart';
 import '../../shared/widgets/partikel.dart';
 import '../achievements/achievements_view.dart';
 import '../arena/arena_view.dart';
@@ -156,8 +157,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           const SizedBox(height: 10),
           Row(children: [
-            Icon(Icons.local_fire_department,
-                color: streak(l) > 0 ? Colors.orange : Colors.grey),
+            Api(streak(l)),
             Text(' Streak ${streak(l)} hari'),
             const Spacer(),
             Text('${l.where((t) => t.sisa > 0).length} target aktif'),

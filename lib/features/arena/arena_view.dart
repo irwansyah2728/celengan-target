@@ -65,7 +65,37 @@ class _ArenaViewState extends State<ArenaView> with SingleTickerProviderStateMix
           if (x.jumlah > 0 && x.catatan.startsWith('Amplop #'))
             int.tryParse(x.catatan.substring(8)) ?? 0
     };
+    final ditahan = widget.list
+        .expand((t) => t.trx)
+        .where((x) => x.catatan.startsWith('Godaan'))
+        .fold(0, (a, x) => a + x.jumlah);
     return ListView(padding: const EdgeInsets.all(16), children: [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(children: [
+            const Text('Godaan Ditahan', style: TextStyle(fontSize: 20, color: gold)),
+            const Text('Batal jajan? Pindahkan uangnya ke tabungan.'),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: ditahan.toDouble()),
+              duration: const Duration(milliseconds: 900),
+              builder: (_, v, __) => Text(rupiah(v.round()),
+                  style: const TextStyle(fontSize: 28, color: accent)),
+            ),
+            Wrap(spacing: 8, children: [
+              for (final g in const [
+                ('Kopi', 15000),
+                ('Jajan', 10000),
+                ('Pesan makan', 30000),
+              ])
+                ActionChip(
+                    label: Text('${g.$1} ${rupiah(g.$2)}'),
+                    onPressed: () => setor(g.$2, 'Godaan: ${g.$1}')),
+            ]),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 16),
       const Text('Roda Nabung',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 22, color: gold)),

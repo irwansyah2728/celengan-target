@@ -5,6 +5,7 @@ import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
 import '../achievements/achievements_view.dart';
 import '../../shared/widgets/efek.dart';
+import '../../shared/widgets/toples.dart';
 import 'target_form.dart';
 
 class TargetPage extends StatefulWidget {
@@ -148,6 +149,7 @@ class _TargetPageState extends State<TargetPage> {
           itemBuilder: (_, n) {
             if (n == 0) {
               return Column(children: [
+                Toples(t.persen),
                 Text(rupiah(t.saldo),
                     style: const TextStyle(fontSize: 34, color: accent)),
                 Text('dari ${rupiah(t.nominal)} (${(t.persen * 100).floor()}%)'),
@@ -170,6 +172,8 @@ class _TargetPageState extends State<TargetPage> {
                         label: Text('+${rupiah(n)}'),
                         onPressed: () => catat(n, 'Setor cepat')),
                 ]),
+                const SizedBox(height: 8),
+                Simulasi(t),
               ]);
             }
             final i = t.trx.length - n;
