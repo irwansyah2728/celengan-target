@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/setelan.dart';
 import '../../core/services/storage.dart';
 import '../../models/target_model.dart';
+import '../../shared/widgets/tengkorak.dart';
 import '../security/kunci.dart';
 import '../updater/updater.dart';
 
@@ -128,6 +129,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ]),
           grup([
+            menu('Gambar beranda', Icons.image, () => gantiAvatar(context)),
             saklar('Suara koin', Icons.volume_up, Setelan.suara, 'suara'),
             saklar('Getar', Icons.vibration, Setelan.getar, 'getar'),
             saklar('Animasi efek', Icons.auto_awesome, Setelan.efek, 'efek'),

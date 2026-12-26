@@ -6,7 +6,10 @@ import '../../core/services/setelan.dart';
 import '../../core/theme/app_theme.dart';
 import 'foto.dart';
 
-/// Gambar beranda yang melayang. Ketuk untuk menggantinya.
+/// Foto pilihan untuk beranda; null berarti tengkorak.
+final avatar = ValueNotifier<String?>(null);
+
+/// Gambar beranda yang melayang.
 class Tengkorak extends StatefulWidget {
   const Tengkorak({super.key});
   @override
@@ -15,50 +18,26 @@ class Tengkorak extends StatefulWidget {
 
 class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMixin {
   late final AnimationController c;
-  String? foto;
+  String? get foto => avatar.value;
+
+  void segarkan() => setState(() {});
 
   @override
   void initState() {
     super.initState();
+    avatar.addListener(segarkan);
     c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
     if (Setelan.efek) c.repeat();
     SharedPreferences.getInstance().then((p) {
-      if (mounted) setState(() => foto = p.getString('avatar'));
+      avatar.value = p.getString('avatar');
     });
   }
 
   @override
   void dispose() {
+    avatar.removeListener(segarkan);
     c.dispose();
     super.dispose();
-  }
-
-  Future<void> ganti() async {
-    final pilih = await showModalBottomSheet<String>(
-      context: context,
-      builder: (s) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Pilih foto dari galeri'),
-              onTap: () => Navigator.pop(s, 'galeri')),
-          ListTile(
-              leading: const Icon(Icons.restore),
-              title: const Text('Pakai tengkorak lagi'),
-              onTap: () => Navigator.pop(s, 'asli')),
-        ]),
-      ),
-    );
-    if (pilih == null) return;
-    final baru = pilih == 'galeri' ? await pilihFoto() : null;
-    if (pilih == 'galeri' && baru == null) return;
-    final p = await SharedPreferences.getInstance();
-    if (baru == null) {
-      await p.remove('avatar');
-    } else {
-      await p.setString('avatar', baru);
-    }
-    if (mounted) setState(() => foto = baru);
   }
 
   Widget gambar(bool kedip) {
@@ -100,22 +79,43 @@ class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMix
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: ganti,
-        child: Stack(alignment: Alignment.bottomRight, children: [
-          SizedBox(
-            width: 180,
-            height: 180,
-            child: AnimatedBuilder(
-              animation: c,
-              builder: (_, __) => Transform.translate(
-                offset: Offset(0, sin(c.value * 2 * pi) * 5),
-                child: gambar(c.value > 0.46 && c.value < 0.5),
-              ),
-            ),
+  Widget build(BuildContext context) => SizedBox(
+        width: 180,
+        height: 180,
+        child: AnimatedBuilder(
+          animation: c,
+          builder: (_, __) => Transform.translate(
+            offset: Offset(0, sin(c.value * 2 * pi) * 5),
+            child: gambar(c.value > 0.46 && c.value < 0.5),
           ),
-          const CircleAvatar(
-              radius: 14, backgroundColor: primary, child: Icon(Icons.edit, size: 15)),
-        ]),
+        ),
       );
+}
+
+Future<void> gantiAvatar(BuildContext context) async {
+  final pilih = await showModalBottomSheet<String>(
+    context: context,
+    builder: (s) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+            leading: const Icon(Icons.photo_library),
+            title: const Text('Pilih foto dari galeri'),
+            onTap: () => Navigator.pop(s, 'galeri')),
+        ListTile(
+            leading: const Icon(Icons.restore),
+            title: const Text('Pakai tengkorak lagi'),
+            onTap: () => Navigator.pop(s, 'asli')),
+      ]),
+    ),
+  );
+  if (pilih == null) return;
+  final baru = pilih == 'galeri' ? await pilihFoto() : null;
+  if (pilih == 'galeri' && baru == null) return;
+  final p = await SharedPreferences.getInstance();
+  if (baru == null) {
+    await p.remove('avatar');
+  } else {
+    await p.setString('avatar', baru);
+  }
+  avatar.value = baru;
 }
