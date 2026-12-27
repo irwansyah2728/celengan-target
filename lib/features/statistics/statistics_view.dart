@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../models/target_model.dart';
+import '../../shared/widgets/ikon_neon.dart';
+import 'riwayat_page.dart';
 
 class StatisticsView extends StatefulWidget {
   const StatisticsView(this.list, {super.key});
@@ -40,6 +42,16 @@ class _StatisticsViewState extends State<StatisticsView> {
         trailing: Text('${n < 0 ? '-' : ''}${uang(n.abs())}',
             style: const TextStyle(fontSize: 16, color: accent)));
     return ListView(padding: const EdgeInsets.all(16), children: [
+      Card(
+        child: ListTile(
+          leading: const IkonNeon(Icons.receipt_long_rounded, 4),
+          title: const Text('Riwayat Transaksi'),
+          subtitle: const Text('Semua setor dan tarik per bulan'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => RiwayatPage(widget.list))),
+        ),
+      ),
       SegmentedButton<int>(
         segments: const [
           ButtonSegment(value: 7, label: Text('7 hari')),

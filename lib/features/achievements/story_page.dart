@@ -16,6 +16,12 @@ const _tema = [
       ['🌸', '🦋', '✨', '💖', '🎀', '🌈']),
   ('Sultan', [Color(0xFF1A1200), Color(0xFF6B4E00), Color(0xFF0B0700)], Color(0xFFFFD166),
       ['👑', '💰', '💎', '🏆', '🥂', '✨']),
+  ('Tahun Baru', [Color(0xFF020B2D), Color(0xFF14296B), Color(0xFF3B0A45)], Color(0xFFFFD166),
+      ['🎆', '🎇', '🎉', '🥳', '✨', '🎊']),
+  ('Ramadan', [Color(0xFF022C22), Color(0xFF047857), Color(0xFF012019)], Color(0xFFFDE68A),
+      ['🌙', '⭐', '🕌', '✨', '🏮', '🌴']),
+  ('Ultah', [Color(0xFF7A1FA2), Color(0xFFFF4D8D), Color(0xFFFF9F1C)], Color(0xFFFFF3B0),
+      ['🎂', '🎈', '🎁', '🥳', '🍭', '🎉']),
 ];
 
 // posisi x, y, ukuran, kemiringan
