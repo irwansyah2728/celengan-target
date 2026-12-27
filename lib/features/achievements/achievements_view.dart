@@ -4,7 +4,6 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/ikon_neon.dart';
 import 'galeri_page.dart';
-import 'tahun_page.dart';
 import '../../models/target_model.dart';
 
 const _badge = [
@@ -39,8 +38,7 @@ void rayakan(BuildContext context, int i) {
 }
 
 class AchievementsView extends StatelessWidget {
-  const AchievementsView(this.list, {super.key, required this.onTambah});
-  final void Function(Target) onTambah;
+  const AchievementsView(this.list, {super.key});
   final List<Target> list;
 
   @override
@@ -56,23 +54,6 @@ class AchievementsView extends StatelessWidget {
                 context, MaterialPageRoute(builder: (_) => GaleriPage(list))),
           ),
         ),
-        Row(children: [
-          const SizedBox(width: 12),
-          for (final (judul, halaman) in <(String, Widget)>[
-            ('🎯 Resolusi 2027', ResolusiPage(onTambah: onTambah)),
-            ('🎆 Kilas 2026', KilasPage(list)),
-          ])
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: FilledButton.tonal(
-                    onPressed: () => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => halaman)),
-                    child: Text(judul)),
-              ),
-            ),
-          const SizedBox(width: 12),
-        ]),
         Expanded(child: GridView.count(
         crossAxisCount: 2,
         padding: const EdgeInsets.all(16),

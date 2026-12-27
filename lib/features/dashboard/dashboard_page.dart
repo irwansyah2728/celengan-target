@@ -3,7 +3,6 @@ import '../../core/constants/kategori.dart';
 import '../../core/services/storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
-import '../../core/utils/ucapan.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/foto.dart';
@@ -92,7 +91,7 @@ class _DashboardPageState extends State<DashboardPage> {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
-          color: aktif ? Theme.of(context).colorScheme.secondary : Colors.transparent,
+          color: aktif ? const Color(0xFF3A146B) : Colors.transparent,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -130,7 +129,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       child: CircularProgressIndicator(
                           value: v,
                           strokeWidth: 7,
-                          color: t.sisa == 0 ? gold : Theme.of(context).colorScheme.primary,
+                          color: t.sisa == 0 ? gold : primary,
                           backgroundColor: Colors.white10)),
                   Text('${(v * 100).floor()}%'),
                 ]),
@@ -171,11 +170,6 @@ class _DashboardPageState extends State<DashboardPage> {
     const gelar = ['Pemula', 'Penabung', 'Pejuang', 'Master', 'Sultan'];
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [
       const Center(child: Tengkorak()),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(ucapanOtomatis(l),
-            textAlign: TextAlign.center, style: const TextStyle(color: accent)),
-      ),
       Text('Level $level • ${gelar[((level - 1) ~/ 3).clamp(0, 4)]}',
           textAlign: TextAlign.center,
           style: const TextStyle(color: gold, fontSize: 18)),
@@ -186,10 +180,7 @@ class _DashboardPageState extends State<DashboardPage> {
       Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            Theme.of(context).colorScheme.secondary,
-            const Color(0xFF1B1030),
-          ]),
+          gradient: const LinearGradient(colors: [Color(0xFF7628D9), Color(0xFF2A0F55)]),
           borderRadius: BorderRadius.circular(26),
           boxShadow: const [BoxShadow(color: Color(0x66B84DFF), blurRadius: 18)],
         ),
@@ -297,7 +288,7 @@ class _DashboardPageState extends State<DashboardPage> {
               : tab == 2
                   ? StatisticsView(l)
                   : tab == 3
-                      ? AchievementsView(l, onTambah: (t) => ubah(() => l.add(t)))
+                      ? AchievementsView(l)
                       : beranda(l),
         ),
       )),

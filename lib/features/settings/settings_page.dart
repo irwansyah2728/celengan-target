@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/setelan.dart';
 import '../../core/services/storage.dart';
-import '../../core/theme/warna.dart';
 import '../../models/target_model.dart';
 import '../../shared/widgets/tengkorak.dart';
 import '../../shared/widgets/ikon_neon.dart';
@@ -131,23 +130,6 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ]),
           grup([
-            ListTile(
-              title: const Text('Warna tema'),
-              subtitle: Wrap(spacing: 6, children: [
-                for (var i = 0; i < daftarWarna.length; i++)
-                  ChoiceChip(
-                    avatar: CircleAvatar(backgroundColor: daftarWarna[i].$2),
-                    label: Text(daftarWarna[i].$1),
-                    showCheckmark: false,
-                    selected: warnaTema.value == i,
-                    onSelected: (_) async {
-                      setState(() => warnaTema.value = i);
-                      final p = await SharedPreferences.getInstance();
-                      await p.setInt('warna', i);
-                    },
-                  ),
-              ]),
-            ),
             menu('Gambar beranda', Icons.image, () => gantiAvatar(context)),
             saklar('Suara koin', Icons.volume_up, Setelan.suara, 'suara'),
             saklar('Getar', Icons.vibration, Setelan.getar, 'getar'),

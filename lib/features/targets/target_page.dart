@@ -8,7 +8,6 @@ import '../../shared/widgets/efek.dart';
 import '../../shared/widgets/foto.dart';
 import '../../shared/widgets/toples.dart';
 import 'target_form.dart';
-import 'patungan.dart';
 
 class TargetPage extends StatefulWidget {
   const TargetPage(
@@ -127,10 +126,6 @@ class _TargetPageState extends State<TargetPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(t.nama), actions: [
-          IconButton(
-              tooltip: 'Nabung bareng',
-              icon: const Icon(Icons.group_add),
-              onPressed: () => bukaPatungan(context, t, catat)),
           IconButton(
               icon: const Icon(Icons.edit),
               onPressed: () async {
