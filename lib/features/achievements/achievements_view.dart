@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/services/setelan.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/efek.dart';
+import '../../shared/widgets/ikon_neon.dart';
+import 'galeri_page.dart';
 import '../../models/target_model.dart';
 
 const _badge = [
@@ -40,7 +42,19 @@ class AchievementsView extends StatelessWidget {
   final List<Target> list;
 
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) => Column(children: [
+        Card(
+          margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: ListTile(
+            leading: const IkonNeon(Icons.photo_library_rounded, 2),
+            title: const Text('Galeri Sudah Kebeli'),
+            subtitle: Text('${list.where((t) => t.sisa == 0).length} target tercapai'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => GaleriPage(list))),
+          ),
+        ),
+        Expanded(child: GridView.count(
         crossAxisCount: 2,
         padding: const EdgeInsets.all(16),
         children: [
@@ -57,5 +71,6 @@ class AchievementsView extends StatelessWidget {
               );
             }),
         ],
-      );
+      )),
+      ]);
 }
