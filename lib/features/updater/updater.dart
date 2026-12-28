@@ -109,7 +109,7 @@ class _DialogUpdateState extends State<_DialogUpdate> {
       child: AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: Color(0xFFB84DFF))),
+            side: const BorderSide(color: Color(0xFF2F80FF))),
         title: Text('Update v${d['version']}'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [

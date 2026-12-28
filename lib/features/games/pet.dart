@@ -113,7 +113,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                  color: const Color(0xFF3A146B), borderRadius: BorderRadius.circular(16)),
+                  color: const Color(0xFF12336B), borderRadius: BorderRadius.circular(16)),
               child: Text(bicara.isNotEmpty ? bicara : ucapanOtomatis(widget.list),
                   textAlign: TextAlign.center),
             ),
@@ -209,7 +209,7 @@ class _Gambar extends CustomPainter {
             ..quadraticBezierTo(0, 40, 42 + gerak * 4, 52)
             ..lineTo(20, -12)
             ..close(),
-          Paint()..color = const Color(0xFF5B21B6));
+          Paint()..color = const Color(0xFF1A47A8));
     }
     // Kaki, lalu tulang punggung, rusuk, dan panggul.
     ruas([const Offset(-8, 30), const Offset(-14, 50), const Offset(-17, 70)]);

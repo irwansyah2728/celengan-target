@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'app_theme.dart';
 
 const daftarWarna = [
-  ('Ungu', Color(0xFFB84DFF), Color(0xFF7628D9)),
+  ('Biru', Color(0xFF2F80FF), Color(0xFF1C5FD0)),
   ('Hijau', Color(0xFF12B886), Color(0xFF087F5B)),
   ('Merah', Color(0xFFFF4D5E), Color(0xFFA51128)),
-  ('Biru', Color(0xFF339AF0), Color(0xFF1864AB)),
+  ('Ungu', Color(0xFFB84DFF), Color(0xFF7628D9)),
 ];
 
 final warnaTema = ValueNotifier(0);

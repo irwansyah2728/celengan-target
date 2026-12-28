@@ -49,7 +49,7 @@ class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMix
           decoration: const BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [primary, accent]),
-              boxShadow: [BoxShadow(color: Color(0x99B84DFF), blurRadius: 22)]),
+              boxShadow: [BoxShadow(color: Color(0x992F80FF), blurRadius: 22)]),
           child: ClipOval(
             child: Image.file(File(f),
                 width: 160,
@@ -71,7 +71,7 @@ class _TengkorakState extends State<Tengkorak> with SingleTickerProviderStateMix
             width: 14,
             height: kedip ? 1 : 6,
             decoration: const BoxDecoration(boxShadow: [
-              BoxShadow(color: Color(0xCCB84DFF), blurRadius: 10, spreadRadius: 1),
+              BoxShadow(color: Color(0xCC2F80FF), blurRadius: 10, spreadRadius: 1),
             ]),
           ),
         ),

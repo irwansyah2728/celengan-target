@@ -41,7 +41,7 @@ class _Lukis extends CustomPainter {
     for (var i = 0; i < 35; i++) {
       final maju = (r.nextDouble() + t.value * (1 + i % 2)) % 1;
       final x = r.nextDouble() * s.width + sin(maju * 2 * pi + i) * 14;
-      cat.color = (i % 5 == 0 ? const Color(0xFF55F2C2) : const Color(0xFFB84DFF))
+      cat.color = (i % 5 == 0 ? const Color(0xFF55F2C2) : const Color(0xFF2F80FF))
           .withAlpha((sin(maju * pi) * 130).round().clamp(0, 255));
       canvas.drawCircle(Offset(x, s.height * (1 - maju)), 1 + r.nextDouble() * 2.5, cat);
     }

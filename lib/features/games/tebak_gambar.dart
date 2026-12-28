@@ -173,7 +173,7 @@ class _TebakState extends State<TebakGambar> {
           for (var i = 0; i < huruf.length; i++)
             dipilih.contains(i)
                 ? const SizedBox(width: 38, height: 44)
-                : kotak(huruf[i], const Color(0xFF7628D9), () => pilih(i)),
+                : kotak(huruf[i], const Color(0xFF1C5FD0), () => pilih(i)),
         ]),
     ]);
   }

@@ -131,7 +131,7 @@ class _KilasState extends State<KilasPage> {
                           gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF2A0845), Color(0xFF6A11CB), Color(0xFF020B2D)])),
+                              colors: [Color(0xFF071A3A), Color(0xFF1553C7), Color(0xFF020B2D)])),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         const Text('🎆 💀 🎆', style: TextStyle(fontSize: 40)),
                         const Text('TABUNGANKU 2026',

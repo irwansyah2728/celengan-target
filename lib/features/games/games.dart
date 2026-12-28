@@ -74,8 +74,8 @@ class _MemoriState extends State<Memori> {
                         decoration: BoxDecoration(
                             gradient: LinearGradient(
                                 colors: v > 0.5
-                                    ? const [Color(0xFF3A146B), surface]
-                                    : const [primary, Color(0xFF7628D9)]),
+                                    ? const [Color(0xFF12336B), surface]
+                                    : const [primary, Color(0xFF1C5FD0)]),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                                 color: cocok.contains(i) ? accent : Colors.white24, width: 2)),

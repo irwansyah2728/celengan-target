@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-const bg = Color(0xFF08050F);
-const surface = Color(0xFF151020);
-const primary = Color(0xFFB84DFF);
+const bg = Color(0xFF06080D);
+const surface = Color(0xFF11151E);
+const primary = Color(0xFF2F80FF);
 const accent = Color(0xFF55F2C2);
 const gold = Color(0xFFFFD166);
 
@@ -12,7 +12,7 @@ final appTheme = ThemeData(
   colorScheme: const ColorScheme.dark(
     primary: primary,
     onPrimary: Colors.white,
-    secondary: Color(0xFF7628D9),
+    secondary: Color(0xFF1C5FD0),
     surface: surface,
   ),
   appBarTheme: const AppBarTheme(backgroundColor: bg, centerTitle: true),
@@ -21,9 +21,9 @@ final appTheme = ThemeData(
     margin: const EdgeInsets.only(bottom: 12),
     shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: Color(0x557628D9))),
+        side: const BorderSide(color: Color(0x22FFFFFF))),
   ),
   navigationBarTheme: const NavigationBarThemeData(
-      backgroundColor: surface, indicatorColor: Color(0xFF7628D9)),
+      backgroundColor: surface, indicatorColor: Color(0xFF1C5FD0)),
   inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
 );

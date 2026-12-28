@@ -20,6 +20,7 @@ import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
 import '../targets/target_page.dart';
 import '../updater/updater.dart';
+import 'tema_biru.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -81,37 +82,6 @@ class _DashboardPageState extends State<DashboardPage> {
     if (sesudah > sebelum) rayakan(context, sesudah - 1);
   }
 
-  // Menu aktif melebar dan menampilkan namanya.
-  Widget menu(int i, IconData ikon, String nama) {
-    final aktif = tab == i;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => tab = i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(
-          color: aktif ? Theme.of(context).colorScheme.secondary : Colors.transparent,
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedScale(
-              scale: aktif ? 1 : 0.88,
-              duration: const Duration(milliseconds: 280),
-              child: IkonNeon(ikon, i)),
-          if (aktif)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(nama,
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-            ),
-        ]),
-      ),
-    );
-  }
-
   Widget kartu(Target t) => Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -130,7 +100,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       child: CircularProgressIndicator(
                           value: v,
                           strokeWidth: 7,
-                          color: t.sisa == 0 ? gold : Theme.of(context).colorScheme.primary,
+                          color: t.sisa == 0 ? gold : biru,
                           backgroundColor: Colors.white10)),
                   Text('${(v * 100).floor()}%'),
                 ]),
@@ -187,11 +157,11 @@ class _DashboardPageState extends State<DashboardPage> {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           gradient: LinearGradient(colors: [
-            Theme.of(context).colorScheme.secondary,
-            const Color(0xFF1B1030),
+            const Color(0xFF1C5FD0),
+            const Color(0xFF0D1626),
           ]),
           borderRadius: BorderRadius.circular(26),
-          boxShadow: const [BoxShadow(color: Color(0x66B84DFF), blurRadius: 18)],
+          boxShadow: const [BoxShadow(color: Color(0x662F80FF), blurRadius: 18)],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -248,7 +218,7 @@ class _DashboardPageState extends State<DashboardPage> {
       floatingActionButton: tab != 0
           ? null
           : FloatingActionButton.extended(
-              backgroundColor: primary,
+              backgroundColor: biru,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Target'),
@@ -257,24 +227,26 @@ class _DashboardPageState extends State<DashboardPage> {
                 if (t != null && mounted) ubah(() => l.add(t));
               },
             ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          height: 72,
-          margin: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: const Color(0x887628D9)),
-            boxShadow: const [BoxShadow(color: Color(0x55B84DFF), blurRadius: 18)],
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            menu(0, Icons.cottage_rounded, 'Beranda'),
-            menu(1, Icons.sports_esports_rounded, 'Main'),
-            menu(2, Icons.insights_rounded, 'Statistik'),
-            menu(3, Icons.military_tech_rounded, 'Prestasi'),
-          ]),
-        ),
+      bottomNavigationBar: NavigationBar(
+        height: 70,
+        backgroundColor: birukartu,
+        indicatorColor: Colors.transparent,
+        selectedIndex: tab,
+        onDestinationSelected: (i) =>
+            i == 4 ? pengaturan() : setState(() => tab = i),
+        destinations: [
+          for (final (ikon, nama) in const [
+            (Icons.home_outlined, 'Beranda'),
+            (Icons.sports_esports_outlined, 'Main'),
+            (Icons.bar_chart_rounded, 'Statistik'),
+            (Icons.emoji_events_outlined, 'Prestasi'),
+            (Icons.tune_rounded, 'Pengaturan'),
+          ])
+            NavigationDestination(
+                icon: Icon(ikon, color: Colors.white60),
+                selectedIcon: Icon(ikon, color: biru),
+                label: nama),
+        ],
       ),
       body: Stack(key: ValueKey(Setelan.efek), children: [
        const Positioned.fill(child: Partikel()),
@@ -298,7 +270,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   ? StatisticsView(l)
                   : tab == 3
                       ? AchievementsView(l, onTambah: (t) => ubah(() => l.add(t)))
-                      : beranda(l),
+                      : TemaBiru(child: beranda(l)),
         ),
       )),
       ]),

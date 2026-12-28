@@ -113,7 +113,12 @@ class _SettingsPageState extends State<SettingsPage> {
       trailing: const Icon(Icons.chevron_right),
       onTap: aksi);
 
-  Widget grup(List<Widget> isi) => Card(child: Column(children: isi));
+  // Tiap pilihan punya kartunya sendiri.
+  Widget grup(List<Widget> isi) => Column(children: [
+        for (final w in isi)
+          Card(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)),
+        const SizedBox(height: 10),
+      ]);
 
   @override
   Widget build(BuildContext context) => Scaffold(

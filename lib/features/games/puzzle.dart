@@ -88,7 +88,7 @@ class _PuzzleState extends State<Puzzle> {
           gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFFF4D8D), Color(0xFF7628D9), Color(0xFF1FA2FF)])),
+              colors: [Color(0xFFFF4D8D), Color(0xFF1C5FD0), Color(0xFF1FA2FF)])),
       child: Text(e, style: const TextStyle(fontSize: 190)),
     );
   }

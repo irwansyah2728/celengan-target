@@ -152,7 +152,7 @@ class _Roda extends CustomPainter {
     final sapu = 2 * pi / _nilai.length;
     for (var i = 0; i < _nilai.length; i++) {
       canvas.drawArc(kotak, -pi / 2 + i * sapu, sapu, true,
-          Paint()..color = i.isEven ? const Color(0xFF7628D9) : const Color(0xFF2A0F55));
+          Paint()..color = i.isEven ? const Color(0xFF1C5FD0) : const Color(0xFF0C2247));
       final teks = TextPainter(
           text: TextSpan(
               text: '${_nilai[i] ~/ 1000}rb',

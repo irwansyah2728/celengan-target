@@ -89,7 +89,7 @@ class _GerbangState extends State<Gerbang> with WidgetsBindingObserver {
         if (terkunci)
           Positioned.fill(
             child: Material(
-              color: const Color(0xFF08050F),
+              color: const Color(0xFF06080D),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const GambarUtama(220),
                 const SizedBox(height: 24),

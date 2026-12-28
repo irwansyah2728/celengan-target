@@ -50,7 +50,7 @@ void pesta(BuildContext context) {
 class _Konfeti extends CustomPainter {
   _Konfeti(this.v);
   final double v;
-  static const warna = [Color(0xFFB84DFF), Color(0xFF55F2C2), Color(0xFFFFD166)];
+  static const warna = [Color(0xFF2F80FF), Color(0xFF55F2C2), Color(0xFFFFD166)];
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -105,7 +105,7 @@ class _Toples extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final pusat = Offset(s.width / 2, s.height * 0.42);
-    final kaca = Paint()..color = const Color(0xCCB84DFF);
+    final kaca = Paint()..color = const Color(0xCC2F80FF);
     final koin = Paint()..color = const Color(0xFFFFD166);
     if (v < 0.4) {
       final o = pusat + Offset(sin(v * 120) * v * 25, 0);
