@@ -20,6 +20,8 @@ import '../statistics/statistics_view.dart';
 import '../targets/target_form.dart';
 import '../targets/target_page.dart';
 import '../updater/updater.dart';
+import '../profil/profil_view.dart';
+import '../bantuan/bantuan_page.dart';
 import 'tema_biru.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -211,6 +213,11 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Celengan Target'), actions: [
         IconButton(
+            tooltip: 'Tentang aplikasi',
+            icon: const IkonNeon(Icons.question_mark_rounded, 0, ukuran: 34),
+            onPressed: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const BantuanPage()))),
+        IconButton(
             icon: const IkonNeon(Icons.settings_rounded, 0, ukuran: 34),
             onPressed: pengaturan),
         const SizedBox(width: 6),
@@ -232,15 +239,14 @@ class _DashboardPageState extends State<DashboardPage> {
         backgroundColor: birukartu,
         indicatorColor: Colors.transparent,
         selectedIndex: tab,
-        onDestinationSelected: (i) =>
-            i == 4 ? pengaturan() : setState(() => tab = i),
+        onDestinationSelected: (i) => setState(() => tab = i),
         destinations: [
           for (final (ikon, nama) in const [
             (Icons.home_outlined, 'Beranda'),
             (Icons.sports_esports_outlined, 'Main'),
             (Icons.bar_chart_rounded, 'Statistik'),
             (Icons.emoji_events_outlined, 'Prestasi'),
-            (Icons.tune_rounded, 'Pengaturan'),
+            (Icons.person_outline_rounded, 'Profil'),
           ])
             NavigationDestination(
                 icon: Icon(ikon, color: Colors.white60),
@@ -254,7 +260,9 @@ class _DashboardPageState extends State<DashboardPage> {
         duration: const Duration(milliseconds: 300),
         child: KeyedSubtree(
           key: ValueKey(tab),
-          child: tab == 1
+          child: tab == 4
+              ? ProfilView(l)
+              : tab == 1
               ? DefaultTabController(
                   length: 2,
                   child: Column(children: [
